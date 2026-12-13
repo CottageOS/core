@@ -4,7 +4,7 @@ const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf
 const elements=new Map();
 const fakeWindow={};
 class FakeElement {attachShadow(){this.shadowRoot={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},innerHTML:""};return this.shadowRoot;}}
-const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens,homeTime};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
+const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens,homeTime,weatherSummary};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
 function runTests(api,assert) {
 const {normalize,buildModel,safePath,localImage,esc,cssTokens,VERSION}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
@@ -27,7 +27,7 @@ assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA con
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(normalize({}).show_attribution,"brand attribution on for new setups");
 assert(!normalize({show_attribution:false}).show_attribution,"existing opt-out retained");
-assert(VERSION==="0.3.0-alpha.1","wizard alpha version");
+assert(VERSION==="0.3.0-alpha.2","wizard alpha version");
 assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
 assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
 assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
@@ -74,3 +74,10 @@ assert.ok(!html.includes("supported devices"));
 assert.ok(html.includes("Powered by CottageOS"));
 assert.ok(html.includes("/energy/home"));
 console.log("Hero and modular home checks passed");
+
+assert.equal(api.normalize({weather_entity:"sensor.fake"}).weather_entity,"");
+assert.equal(api.normalize({weather_entity:"weather.demo"}).weather_entity,"weather.demo");
+assert.equal(api.weatherSummary({states:{"weather.demo":{state:"partlycloudy",attributes:{temperature:7.8,temperature_unit:"°C"}}}},"weather.demo").temperature,"7.8°C");
+assert.equal(api.weatherSummary({states:{"weather.demo":{state:"unavailable"}}},"weather.demo"),null);
+assert.equal(api.homeTime({states:{"sun.sun":{state:"below_horizon"}}},new Date("2026-06-13T12:00:00Z")).night,true);
+assert.ok(!html.includes("Connected experiences"));
