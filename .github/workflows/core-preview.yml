@@ -1,0 +1,32 @@
+name: Core preview checks
+on:
+  push:
+    branches: ['dev/core-0.6']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check package and configuration
+        run: |
+          node --version
+          google-chrome --version
+          if test -f tools/build.mjs; then node tools/build.mjs --check; fi
+          node tests/model.test.mjs
+          if test -f tests/features.mjs; then node tests/features.mjs; fi
+      - name: Exercise fictional households in Chromium
+        if: ${{ hashFiles('tests/browser.mjs') != '' }}
+        run: node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && hashFiles('test-results/*.png') != '' }}
+        with:
+          name: fictional-home
+          path: test-results/*.png
+          retention-days: 7
