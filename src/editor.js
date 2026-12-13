@@ -76,28 +76,28 @@ class CottageOSCoreEditor extends HTMLElement {
     }).join("")+pick("Choose a routine to add","newroutine",/^(script|scene)\./,"")+command("routine","Add routine")+'<details><summary>Choose up to 24 favourites</summary>'+multi("favorites",/^(light|fan|switch|climate|weather|sensor|binary_sensor|cover|media_player)\./)+'</details>';
     else if(s===8)html='<p>Reorder panels and choose what to show. Collections stay inside the hero. Empty optional panels stay hidden.</p>'+reorder("widget_order",Object.fromEntries(widgetDefs.map(w=>[w.id,w.title])))+'<details><summary>Navigation order within groups</summary>'+reorder("nav_order",labels)+'</details><label>Local dashboard links, one per line · Name | /path<textarea name="links" rows="3">'+esc(d.modules.map(m=>m.name+" | "+m.path).join("\n"))+'</textarea></label>';
     else html=this.preview(dark)+'<p>'+esc(d.greeting)+'</p><p>'+esc(d.theme)+' · '+esc(d.material)+' · '+d.people.length+' people · '+d.routines.length+' routines · '+d.favorites.length+' favourites · '+d.bins.length+' collections</p><p>'+esc(d.weather_entity||"No weather provider")+' · '+esc(d.agent||"No assistant")+'</p><div class="sample">'+d.routines.filter(r=>r.visible).slice(0,4).map(r=>artImage(r.art)).join("")+'</div><small>Finish setup, then save in Home Assistant. No automations are created.</small>';
-    this.shadowRoot.innerHTML='<style>'+CSS+EDIT_CSS+'</style><div class="shell wizard '+d.material+'" style="'+cssTokens(dark?"dark":"light",d.accent)+'"><form class="stack">'+(this.finished?"":'<div class="stepper"><h2 tabindex="-1">'+steps[s]+'</h2><small>'+(s+1)+' / '+steps.length+'</small></div><progress max="10" value="'+(s+1)+'"></progress>'+select("Go to section","step",steps.map((x,i)=>[String(i),x]),String(s)))+html+'<div role="status" class="error"></div>'+(this.finished?"":'<div class="line">'+(s?command("step:"+(s-1),"Back"):"")+(s<9?command("step:9","Review"):"")+'<button class="primary" type="submit">'+(s===9?"Finish setup":"Next")+'</button></div>')+'</form></div>';
+    this.shadowRoot.innerHTML='<style>'+CSS+EDIT_CSS+'</style><div class="shell wizard '+(dark?"dark-editor ":"")+d.material+'" style="'+cssTokens(dark?"dark":"light",d.accent)+'"><form class="stack">'+(this.finished?"":'<div class="stepper"><h2 tabindex="-1">'+steps[s]+'</h2><small>'+(s+1)+' / '+steps.length+'</small></div><progress max="10" value="'+(s+1)+'"></progress>'+select("Go to section","step",steps.map((x,i)=>[String(i),x]),String(s)))+html+'<div role="status" class="error"></div>'+(this.finished?"":'<div class="line">'+(s?command("step:"+(s-1),"Back"):"")+(s<9?command("step:9","Review"):"")+'<button class="primary" type="submit">'+(s===9?"Finish setup":"Next")+'</button></div>')+'</form></div>';
     const f=this.shadowRoot.querySelector("form");
-    f.onsubmit=e=>{e.preventDefault();if(!this.capture(f))return;if(s<9)return this.jump(s+1);
+    f.onsubmit=e=>{e.preventDefault();if(!this.readFields(f))return;if(s<9)return this.goToStep(s+1);
       const config={...this.raw,...normalize({...d,setup_complete:true}),type:this.configType};
       this.incoming=JSON.stringify(config);this.finished=true;this.render();this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     };
     f.onchange=async e=>{
       const el=e.target,key=el.name;
       if(key.startsWith("upload:")){
-        if(!el.files.length||!this.capture(f))return;
+        if(!el.files.length||!this.readFields(f))return;
         const buttonSet=f.querySelectorAll("button,select,input");buttonSet.forEach(x=>x.disabled=true);this.message("Uploading to Home Assistant…");
         try{d[key.split(":")[1]]=await uploadPhoto(h,el.files[0]);this.render()}catch{buttonSet.forEach(x=>x.disabled=false);this.message("Upload failed. Check your image, permissions and Home Assistant image integration.")}
-      }else if(key==="step"){if(this.capture(f))this.jump(+el.value);else el.value=String(s)}
-      else if(["theme","material","position","vertical","zoom","agent","image","night_image","accent"].includes(key)||key.endsWith(":art")){if(this.capture(f))this.render()}
+      }else if(key==="step"){if(this.readFields(f))this.goToStep(+el.value);else el.value=String(s)}
+      else if(["theme","material","position","vertical","zoom","agent","image","night_image","accent"].includes(key)||key.endsWith(":art")){if(this.readFields(f))this.render()}
     };
     f.onclick=async e=>{
       const cmd=e.target.closest?.("[data-cmd]")?.dataset.cmd;if(!cmd)return;
       const [op,k,index]=cmd.split(":"),i=+index;
       if(op==="copy"){const area=f.querySelectorAll("textarea")[+k];try{await navigator.clipboard.writeText(area.value);this.message("Copied")}catch{area.select();this.message("Copy the selected text.")}return}
       if(op==="remove"||op==="restore")for(const key of op==="restore"?["image","night_image"]:[k])f.elements.namedItem(key).value="";
-      if(!this.finished&&!this.capture(f))return;
-      if(op==="step")return this.jump(+k);
+      if(!this.finished&&!this.readFields(f))return;
+      if(op==="step")return this.goToStep(+k);
       if(op==="bin"&&d.bins.length<24)d.bins.push(preferences({bins:[{}]}).bins[0]);
       if(op==="routine"){const id=f.elements.newroutine.value;if(!id||d.routines.some(r=>r.entity===id)||d.routines.length>=24)return this.message("Choose a new scene or script. Maximum 24.");d.routines.push(preferences({routines:[{entity:id,name:states[id]?.attributes?.friendly_name,art:illustrations[d.routines.length%7]}]}).routines[0])}
       if(op==="del")d[k].splice(i,1);
@@ -106,12 +106,13 @@ class CottageOSCoreEditor extends HTMLElement {
       this.render();
     };
   }
-  jump(i){this._step=i;this.finished=false;this.render();this.shadowRoot.querySelector("h2")?.focus()}
-  capture(f){
-    if(!f.reportValidity())return false;
+  goToStep(i){this._step=i;this.finished=false;this.render();this.shadowRoot.querySelector("h2")?.focus()}
+  readFields(f){
+    const invalid=[...f.querySelectorAll("input,textarea,select")].find(el=>el.willValidate&&el.validity&&!el.validity.valid);
+    if(invalid){this.message(invalid.validationMessage||"Check the highlighted field.");invalid.focus();return false}
     const d=this.d,next=JSON.parse(JSON.stringify(d));
     const fail=t=>{this.message(t);return false};
-    for(const el of f.elements){
+    for(const el of f.querySelectorAll('input[name],select[name],textarea[name]')){
       const [k,id,prop]=el.name?.split(":")||[];if(!k||["upload","step","newroutine","area","room","symbol","rooms"].includes(k))continue;
       let v=el.type==="checkbox"?el.checked:el.value.trim();
       if(["position","zoom","vertical","room_columns"].includes(k))v=+v;
@@ -131,7 +132,7 @@ class CottageOSCoreEditor extends HTMLElement {
       }else if(Object.hasOwn(next,k))next[k]=v;
     }
     if(this._step===3){
-      const mode=f.elements.rooms.value;
+      const mode=f.elements.namedItem('rooms').value;
       next.auto_rooms=mode==="all";next.areas=mode==="some"?[...d.areas.filter(a=>!this.areaIds.includes(a)),...this.areaIds.filter((_,i)=>f.elements["area:"+i].checked)]:[];
       if(mode==="some"&&!next.areas.length)return fail("Choose at least one room.");
       next.room_preferences=[...d.room_preferences.filter(x=>!this.areaIds.includes(x.id)),...this.areaIds.map((id,i)=>({id,name:f.elements["room:"+i].value,icon:f.elements["symbol:"+i].value}))];

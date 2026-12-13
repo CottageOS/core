@@ -19,18 +19,18 @@ class CottageOSCore extends HTMLElement{
    this.generation++;this.history=[];this.busy=false;this.cid=null;this.consented=false;this.draft="";this.verified=false;
  }
  readLocal(key){
-   try{return JSON.parse(localStorage.getItem(this.prefix+key))}catch{return null}
+   try{return JSON.parse(localStorage.getItem(this.prefKey+key))}catch{return null}
  }
  writeLocal(key,v){
-   try{localStorage.setItem(this.prefix+key,JSON.stringify(v))}catch{this.note="This display cannot save preferences. Changes apply to this session."}
+   try{localStorage.setItem(this.prefKey+key,JSON.stringify(v))}catch{this.note="This display cannot save preferences. Changes apply to this session."}
  }
  savePref(v){this.pref=v;this.writeLocal("appearance",v)}
  setConfig(config){
-   this._cfg=normalize(config);this._signature="";this.pkgKey="";this.mods=[];this.resetConversation();this.syncWeather();this.readTideHistory();this.render();
+   this.dialog()?.close();this.runIndex=null;this._cfg=normalize(config);this._signature="";this.pkgKey="";this.mods=[];this.resetConversation();this.syncWeather();this.readTideHistory();this.render();
  }
  set hass(h){
    const changed=this._hass?.user?.id!==h.user?.id||!this._hass;
-   if(changed){this.resetConversation();this._tideHistory={};this._tideKey="";this.stopWeather();this._signature="";this.pref=null;this.prefix="cos.2."+(h.user?.id||"device")+".";this.note="";this.shadowRoot.querySelector("dialog[open]")?.close()}
+   if(changed){this.resetConversation();this._tideHistory={};this._tideKey="";this.stopWeather();this._signature="";this.pref=null;this.prefKey="cos.2."+(h.user?.id||"device")+".";this.note="";this.shadowRoot.querySelector("dialog[open]")?.close()}
    if(h.connected===false&&this._hass?.connected!==false){this.stopWeather();this.resetConversation();this._tideKey=""}
    this._hass=h;
    if(changed){this.pref=this.readLocal("appearance");this.reference=finite(this.readLocal("pressure"))}
@@ -70,7 +70,7 @@ class CottageOSCore extends HTMLElement{
    this._signature=sig;
    const root=this.shadowRoot,a=root.activeElement,focus=a&&[...root.querySelectorAll("button,a,textarea,input,summary")].indexOf(a),pos=a?.selectionStart;
    const opened=root.querySelector("details[open]");
-   if(!root.querySelector("style")||typeof document==="undefined"){
+   if(!root.querySelector("style")||typeof document==="undefined"||!root.querySelector(".shell")){
       root.innerHTML="<style>"+CSS+"</style>"+viewData(this,h,c);
    }else root.querySelector(".shell").outerHTML=viewData(this,h,c);
    if(opened&&root.querySelector("details"))root.querySelector("details").open=true;

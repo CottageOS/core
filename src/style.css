@@ -63,3 +63,21 @@ dialog{margin:auto;width:min(540px,94%);color:var(--ink);max-height:90dvh;overfl
 .assist{display:grid;grid-template-columns:54px 1fr;padding:16px;gap:14px}.assist>button{grid-column:1/-1}.seal{width:52px}.assist h2{font-size:24px}.panel,.weather-scene{padding:14px}.forecast-strip{grid-template-columns:repeat(2,1fr);gap:14px}.instrument-board{padding:10px;gap:8px}.instrument-reading h3{font-size:17px}.instrument-reading small{font-size:12px}.grid,.rituals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick,.reading{padding:9px;flex-wrap:wrap}.hero button{padding:9px 11px}.sample img{height:42px;width:42px}.intro .eyebrow{font-size:11px}.head .tools:last-child button{padding:8px;min-width:44px}}
 @media(prefers-reduced-motion:no-preference){dialog[open],.arrive{animation:in .18s ease-out}@keyframes in{from{opacity:.7;transform:translateY(4px)}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px}
+.panel-heading .eyebrow{color:var(--muted)}
+.paint .pair{object-position:68% 22%}.night .paint .pair{object-position:68% 72%}
+.instrument-board{background-size:auto,cover;background-repeat:no-repeat;background-position:center;background-blend-mode:normal;box-shadow:inset 0 0 0 3px #301c0a,inset 0 0 0 4px #bca071,inset 0 0 32px #100b0477}
+.instrument-reading{margin-top:6px}.glass:focus-visible{outline-color:#fff}.ritual strong{font-weight:550}.ritual{border-color:color-mix(in srgb,var(--gold) 60%,var(--edge))}
+.night .ritual:nth-child(odd){background-image:linear-gradient(120deg,#4a4148ef,#3a373df5),var(--linen)}
+.night .ritual:nth-child(even){background-image:linear-gradient(120deg,#414439f0,#303731f5),var(--leather)}
+.night .ritual small{color:#deded5}.night .panel:not(.assist){background-image:linear-gradient(125deg,#27322ff2,#1e2727ef),var(--slate)}.assist .copy{max-width:520px}.assist .wave{margin-left:auto}
+.tag{max-width:calc(100% - 86px)}.tag svg{flex:none}
+@container(max-width:900px){.assist .copy{margin-right:auto}.collection{max-width:40%}.intro{max-width:60%}}
+@container(max-width:640px){.intro,.collection{max-width:none}.hero .navrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}.navrow button{gap:6px;font-size:13px;padding:8px}.navrow svg{width:19px;height:19px}.hero .intro{background:linear-gradient(115deg,#17281f,#25392f)}.hero:after{background:linear-gradient(0deg,#1d3026,transparent)}.night .hero .intro{background:#132019}.night .hero:after{background:linear-gradient(0deg,#132019,transparent)}.weather-head strong{font-size:40px}.weather-head{padding-bottom:14px}.intro h1{font-size:33px}.hero .intro{padding:0 16px 14px}.tag{background:#142419ec}.collection{padding:9px 16px}.assist{gap:12px}}
+@container(max-width:365px){.hero .navrow button{font-size:13px;padding:6px}.hero .navrow svg{display:none}.mobile-nav button{font-size:11px}.head .tools{gap:4px}.rituals .ritual{padding:10px 4px}.instrument-board{grid-template-columns:1fr}.assist .copy>span{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.instrument-face .hand{transition:transform .2s ease-out}}
+
+.instrument-board{background-size:cover,cover;background-position:center;background-repeat:no-repeat}.night .instrument-board{background-image:linear-gradient(120deg,#211710ad,#2f2014b3),var(--leather)}
+@container (min-width:1024px){.hero .tag{right:24px;top:16px}.hero{min-height:clamp(400px,39.5cqw,580px)}.paint .pair{object-position:68% 18%}.night .paint .pair{object-position:68% 68%}}
+@container (max-width:365px){.row .eyebrow{display:none}.row button{padding:7px 9px}.row button svg{width:18px;height:18px}.row h2{font-size:21px}.row{gap:4px}.weather-scene{padding:12px}.forecast-strip{column-gap:8px}}

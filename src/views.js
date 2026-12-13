@@ -67,14 +67,14 @@ function themeState(c,h,pref,now=new Date()){
   const expired=pref?.until&&(pref.sun!==clock.night||now.getTime()>=pref.until);
   const mode=expired?"system":choose(pref?.mode,["light","dark","system"],c.theme);
   const dark=mode==="system"?clock.night:mode==="dark";
-  return {clock:{...clock,night:dark,date:new Intl.DateTimeFormat(c.locale||h.locale?.language||"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:clock.tz}).format(now)},mode,dark,expired};
+  return {clock:{...clock,night:dark,date:new Intl.DateTimeFormat(c.locale||(h.locale?.language==="en"?"en-GB":h.locale?.language)||"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:clock.tz}).format(now)},mode,dark,expired};
 }
 function navigation(c,mods,page,admin){
   const items=keys=>c.nav_order.filter(k=>keys.includes(k)).map(k=>go(k,null,page)).join("");
   return '<div class="row"><h2>Explore your home</h2>'+action("close",navIcon("close")+"<span>Close</span>")+'</div><nav aria-label="Main"><span class="eyebrow">Everyday living</span>'+items(["home","rooms","favourites","routines","weather","assistant"])+(c.modules.length||mods.length?'<span class="eyebrow">Your spaces</span>':"")+mods.map(m=>go("module-"+m.id,m.name,page)).join("")+c.modules.map(m=>'<a class="link" href="'+esc(m.path)+'">'+moduleIcon(m.name)+esc(m.name)+'</a>').join("")+'<span class="eyebrow">CottageOS</span>'+items(["discover","settings"])+(admin?'<a class="link" href="/config/dashboard">Home Assistant settings ↗</a>':"")+'</nav>';
 }
 function viewData(app,h,c){
-  const {clock,dark,mode,expired}=themeState(c,h,app.pref);
+  const {clock,dark,mode,expired}=themeState(c,h,app.pref,app.previewTime?.()||new Date());
   if(expired)app.savePref({mode:"system"});
   const page=app._page||"home",admin=!!h.user?.is_admin;
   const today=calendarDay(new Date(),clock.tz),next=collections(c,h,today,clock.tz);
