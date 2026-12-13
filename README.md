@@ -1,89 +1,40 @@
 # CottageOS Core
 
-![CottageOS — approved brand logo](https://raw.githubusercontent.com/CottageOS/core/main/brand/logo.svg)
+**A smarter home, beautifully organised.**
 
-A smarter home, beautifully organised.
+Core brings the routines, weather and favourite controls in your Home Assistant installation together in a personalised home page. The default artwork shows the fictional Willow House. Replace it with a picture of your own home or use the day and evening pair as supplied.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.5.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+**0.6.0-alpha.1 is a development preview.** The free dashboard works independently of any paid module. No purchase, registration or licence server is required. There is no new stable release or catalogue approval. See [current evidence](PROJECT_STATE.md), [feature coverage](FEATURE_MATRIX.md) and [known gaps](RELEASE_CHECKLIST.md).
 
-## What works in this alpha
+## Try it safely
 
-- A responsive, hero-led home landing page using the approved CottageOS logo and brand v1.0. The homeowner's name and image take centre stage.
-- Home name, optional local day and evening hero images, copyable AI image-generation prompt, light/dark/system theme and optional contrast-checked accent.
-- Automatic room discovery using Home Assistant's frontend area, entity and device registries, with manual room selection.
-- Local date and time, optional live weather and up to six manually chosen favourite device shortcuts; no automatic device wall on the home page.
-- Device details through Home Assistant's own more-info dialog; Core does not issue service calls.
-- Optional navigation links to locally installed modules, and optional CottageOS attribution.
-- Six-step guided setup in the native Home Assistant visual card editor; home name, welcome message, local photo, theme/accent, responsive room layout, selected rooms, custom display names and icons, favourites, local module links and review. Configuration lives in the saved Home Assistant dashboard, not an external account.
+Use a separate test installation with a backup, Home Assistant 2026.12.0 or later and an up-to-date browser. This version floor is a target. Clean installation and upgrades through Marketplace or HACS still require verification. The current default branch and previously installed versions may differ.
 
-No cloud account, analytics, external requests or AI service are required. The alpha does not modify your automations or install backend integrations. Home Assistant permissions still apply. The card is not an access-control boundary.
+1. Download the [single JavaScript module from this branch](./cottageos-core.js) in raw form. Copy it to the test instance under `config/www/cottageos-core.js`. Do not overwrite an existing installation or load two versions together.
+2. In Home Assistant, enable advanced mode for your profile if necessary. Under **Settings → Dashboards → Resources**, add `/local/cottageos-core.js?v=060a1` as a JavaScript module. Reload the frontend. An administrator should be able to find CottageOS in the community dashboard creation flow.
+3. Add a new dashboard, give it a separate URL and select CottageOS. Leave your default dashboard alone. Alternatively use a new panel view with one **CottageOS Core** custom card. Both entry points include the editor. If the picker does not appear, check the module request and duplicate resources before proceeding.
+4. Use the guided setup. Start with your home name. Leave weather, tides, people, bins, assistant and routines empty until you want them. Review the result, save it and reload. Use the native dashboard or card editor to change settings. The settings shortcut also provides directions.
+5. Confirm the footer version, day/night switch and layout. Verify user visibility before putting a dashboard on a shared display. A routine can have real consequences. Start with a harmless test scene and check its actions before adding it.
 
-## Early access through Home Assistant Marketplace / HACS
+### Using a community repository
 
-**Development preview only:** catalogue approval has not been obtained, and this build is not yet verified on a clean Home Assistant instance. Do not replace your existing dashboard.
+The repository address is `https://github.com/CottageOS/core`. The intended category is dashboard/frontend content. Only use a distribution channel that explicitly offers the desired version. Adding the repository does **not** select this development branch. Keep managed files and their resource URLs managed by the installer. Verify the actual file and browser version after each upgrade.
 
-<!-- ha-marketplace:exclude-start -->
-For early-access testing, open [CottageOS Core in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=CottageOS&repository=core&category=plugin), or go to Settings → Marketplace → Add from link and enter `CottageOS/core` (Dashboard category). Connect GitHub and review the community-content warning yourself. Older HACS users can add the same repository as a Dashboard custom repository, but compatibility before 2026.12 is not yet tested.
-<!-- ha-marketplace:exclude-end -->
+### Personalise your home
 
-If installing through the Marketplace, it registers the module automatically. Reload the frontend. Go to **Settings → Dashboards → Add dashboard → Community dashboards → CottageOS**. Complete the six-step setup wizard, then confirm the dashboard creation with Add to sidebar enabled. No YAML or extra resource registration is needed. This is the native dashboard strategy flow; installing the resource alone does not create a sidebar entry. Alternatively, add the CottageOS Core card to an existing dashboard using the visual editor. The minimum version declared for the initial release is 2026.12.0, as a conservative development target, not a tested compatibility guarantee.
+- **Appearance** follows the Home Assistant sun state, with local time as a fallback. Day and Night overrides apply to this user on this browser. Choose Auto to return. The normal Home Assistant navigation remains available outside full screen.
+- **Photography** accepts supported local raster paths or an administrator upload when available. Start with a wide image and leave the lower left quiet. Removing the reference restores the default art. It does not delete uploaded files. Images under `/local/` can be public. Avoid private photos, faces, addresses and number plates.
+- **Rooms and favourites** use the entities available to your account. Favourites open the standard device detail control. Household presence and sensor summaries require explicit selection.
+- **Weather** uses a weather entity with daily forecasts if supported. Pressure and wind require suitable attributes. Select a tide source only if you have a compatible feed. No tide feed is required inland. The instruments are for home display only.
+- **Collections** accepts a starting day, an interval in days, skipped dates, extra dates or a compatible date sensor/calendar. A fortnightly collection repeats every 14 days. Reminders appear on screen. No council lookup, notifications or automations are created.
+- **Assistant** is optional. See [connection and privacy](ASSISTANT.md) before selecting an agent. An external provider may charge you. Core never needs its API key.
 
-## Side-by-side manual installation (development only)
+## Recovery
 
-Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
+Before updating, save the entire dashboard configuration and previous file or managed version. To revert, restore the matching pair, reload the resource with a fresh version query for manual installations and fully refresh clients. Check for duplicate registrations. For an isolated test, switch back to your original dashboard and leave the test view unused until you have confirmed there are no other consumers of the resource.
 
-1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.5.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
-3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
-4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
-5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard; the Community dashboards picker launches the wizard before creating it.
-6. Review phone, tablet and desktop before using it daily. To remove the alpha, remove only its new dashboard and resource, then delete the copied JS file.
+## Build and support
 
-```yaml
-title: My Home
-views:
-  - title: Home
-    path: home
-    type: panel
-    cards:
-      - type: custom:cottageos-core
-        name: My Home
-        setup_complete: false
-        theme: system
-        auto_rooms: true
-        show_attribution: true
-```
+Use Node 22+ and a modern Chrome installation. There is no runtime package install. Edit `src/`, run `node tools/build.mjs`, then follow [the test plan](TEST_PLAN.md). The build embeds the approved artwork for a single local module. See [architecture](ARCHITECTURE.md), [design](DESIGN_SPEC.md), [asset register](ASSET_PROVENANCE.md), [SDK](MODULE_SDK.md), [licensing design](LICENSING_ARCHITECTURE.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md).
 
-Optional additional properties: `night_image` (local /local/ image path; switches according to sun.sun when available; otherwise uses 18:00/06:00 in the configured HA timezone), `greeting`, `room_columns` (0 automatic or 1–3), `room_preferences` (objects with id, name and icon). `setup_complete: false` displays the onboarding reminder; existing configurations without this flag retain their current behaviour. The wizard only modifies this card configuration. Home Assistant locale and units are inherited; standalone household profiles and automatic dashboard creation are future work.
-
-Optional properties: `image` (local /local/ image path), `accent` (#RRGGBB), `areas` (list of HA area IDs; nonempty selection takes precedence), `favorites` (list of entity IDs), `modules` (list of objects containing name and local path). Missing entities remain labelled unavailable. Automatic discovery is restricted to lights, climate, covers and fans; hidden, disabled and diagnostic/config entities are excluded. Other supported entities can be explicitly selected as favourites. Room discovery is limited to 40 areas. The home page renders no automatic device list; up to six selected favourites are displayed. Existing favourites are preserved.
-
-## Development
-
-Run `node tests/model.test.mjs` (Node 20+). The pure model tests do not replace browser testing. Current target: recent Home Assistant frontend; supported version range is not established until clean-instance validation. No HACS/Marketplace release has been made. Source is public for development; a distribution licence has not yet been selected, so do not assume an open-source licence grant.
-
-## Coming to CottageOS
-
-Core is intended to remain free. Optional separately distributed modules are planned: Energy (solar, batteries, EVs and cost insights), Cinema (media and lighting), Climate, Family, System and Guest. These are roadmap items, not available downloads or required purchases. No paid feature is bundled into this Marketplace plugin. See [CottageOS.com](https://cottageos.com) for the project.
-
-## Next steps
-
-Clean-instance test; real-world preview at the founder's installation; visual editor and mobile/accessibility QA; shared module API; release packaging and documented supported versions. Energy will be independently packaged and connect through the shared UI patterns. Keep existing energy controls separate.
-
-## Design direction: home first
-
-The homepage is a welcoming landing page, not a device inventory. The large hero, personal greeting, local date/time, optional live weather and selected shortcuts are free Core functionality. Optional module links appear only when configured; they are local navigation links, not proof that a paid package is installed. Detailed lighting, vehicles, energy, cinema and other controls belong in their own future modules. The current alpha does not include those packages or automated module discovery. The hero image prompt in setup can be copied into a user's own image-capable AI; image generation is optional and external to CottageOS. Save results in the HA www directory and enter the local paths. No photograph is uploaded by CottageOS. The built-in illustration is a generic fallback, not a depiction of the user's actual home. Attribution is now on by default for new configurations; explicit existing opt-outs are honoured.
-
-Select an existing `weather` entity in the setup wizard, or leave it blank. The optional `weather_entity` setting is stored locally in the dashboard. Missing readings display as unavailable rather than fabricated values.
-
-### Your hero image
-
-Core starts with a fictional illustration, with no real property photo, address or house number included. Administrators can use **Personalise your home image** on the hero to open the native editor for a uniquely identified stored Core card; when that is not available, the button provides dashboard settings guidance. Choose local daytime/evening images in the wizard and save through Home Assistant. The copyable AI prompt is optional. No image upload service or photo collection is included.
-
-## Core home experience (0.4 alpha)
-
-A new fictional, locally rendered architectural scene has matching day/evening lighting, with no real property or address. Core now has an accessible disclosure navigation menu, a mobile navigation strip, Today (local time and optional weather), six chosen home shortcuts, a separate Favourites view, configured local dashboard links and a Discover view that clearly labels all future packages as planned. No automatic package detection, commercial entitlement system or advanced module control is included. The visual editor and actual menu interactions require live QA; no settings are written without native Home Assistant confirmation.
-
-## Free weather and coastal instruments (0.5 alpha)
-
-Core reuses the original generic slate, linen, leather and four countryside weather illustrations, bundled locally in the JavaScript resource so Marketplace installs them together. The imagery is decorative; readings and daily forecasts are supplied by Home Assistant, never inferred from artwork. Configure any compatible HA weather provider (e.g. Met.no or Met Office; some providers require their own API key). Forecasts use the native daily forecast subscription and show an unavailable message if unsupported. Pressure is converted to hPa only when its unit is recognised; wind, pressure and tide freshness are checked. Brass dial faces are newly drawn and calibrated, with no location engraved. The optional TidesAtlas integration (https://github.com/TidesAtlas/ha-tidesatlas) supplies a chosen station's `*_tide`, `*_next_high_tide`, `*_next_low_tide` and `*_tide_height` sensors; standard entity suffixes are required in this alpha. Choose the tide sensor in setup. The tide hand only displays when adjacent actual predicted turns bracket the current time, using available recorder history. Missing data remains unavailable. Tide predictions are not suitable for navigation. Inland homes omit the tide dial; all instruments can be hidden. Core does not install backend integrations or create helpers automatically. Weather and tide providers may contact their respective external services; Core itself makes no direct external API calls. The original location-labelled plate was intentionally not redistributed. Reference-hand gestures, pressure/wind charts, all 16 weather scenes and forecast icon artwork are still pending. Original artwork ownership and distribution licensing must be documented before stable release.
+Use [issues](https://github.com/CottageOS/core/issues) for non-sensitive, reproducible faults with fictional examples. Use [private security guidance](SECURITY.md) for sensitive matters. Distribution terms for a wider release are pending. Access to this repository does not grant separate rights to logos, images or a paid product.

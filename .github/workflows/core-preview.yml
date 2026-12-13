@@ -23,5 +23,6 @@ jobs:
           node tests/package.mjs
           node tests/model.test.mjs
           node tests/features.mjs
+          node tests/presentation.mjs
       - name: Exercise fictional households and cryptography in Chrome
         run: node tests/browser.mjs
