@@ -4,7 +4,7 @@
 
 A smarter home, beautifully organised.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.3.0-alpha.3**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.4.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
 
 ## What works in this alpha
 
@@ -33,7 +33,7 @@ If installing through the Marketplace, it registers the module automatically. Re
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
 1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.3.0-alpha.3` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
+2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.4.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
 3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
 4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
 5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard; the Community dashboards picker launches the wizard before creating it.
@@ -79,3 +79,7 @@ Select an existing `weather` entity in the setup wizard, or leave it blank. The 
 ### Your hero image
 
 Core starts with a fictional illustration, with no real property photo, address or house number included. Administrators can use **Personalise your home image** on the hero to open the native editor for a uniquely identified stored Core card; when that is not available, the button provides dashboard settings guidance. Choose local daytime/evening images in the wizard and save through Home Assistant. The copyable AI prompt is optional. No image upload service or photo collection is included.
+
+## Core home experience (0.4 alpha)
+
+A new fictional, locally rendered architectural scene has matching day/evening lighting, with no real property or address. Core now has an accessible disclosure navigation menu, a mobile navigation strip, Today (local time and optional weather), six chosen home shortcuts, a separate Favourites view, configured local dashboard links and a Discover view that clearly labels all future packages as planned. No automatic package detection, commercial entitlement system or advanced module control is included. The visual editor and actual menu interactions require live QA; no settings are written without native Home Assistant confirmation.
