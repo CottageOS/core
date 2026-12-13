@@ -108,7 +108,7 @@ class CottageOSCore extends HTMLElement{
   if(!this._cfg||!this._hass)return;
   const c=this._cfg,h=this._hass,model=buildModel(h,c),clock=homeTime(h),theme=c.theme==="system"?(h.themes?.darkMode?"dark":"light"):c.theme;
   const favorites=model.favorites.slice(0,6),weather=weatherSummary(h,c.weather_entity);
-  const signature=JSON.stringify([c,theme,clock,favorites,weather]);if(signature===this._signature)return;this._signature=signature;
+  const signature=JSON.stringify([c,theme,clock,favorites,weather,Boolean(h.user?.is_admin)]);if(signature===this._signature)return;this._signature=signature;
   const active=this.shadowRoot.activeElement?.dataset?.entity;
   const photo=clock.night?(c.night_image||c.image):(c.image||c.night_image);
   const modules=c.modules.map(m=>'<a class="module" href="'+esc(m.path)+'"><span class="module-icon">'+moduleIcon(m.name)+'</span><span class="arrow" aria-hidden="true">↗</span><h3>'+esc(m.name)+'</h3><small>'+esc(moduleCopy(m.name))+'</small></a>').join("");
