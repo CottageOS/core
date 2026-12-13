@@ -4,7 +4,7 @@
 
 A smarter home, beautifully organised.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.3.0-alpha.2**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.3.0-alpha.3**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
 
 ## What works in this alpha
 
@@ -33,7 +33,7 @@ If installing through the Marketplace, it registers the module automatically. Re
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
 1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.3.0-alpha.2` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
+2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.3.0-alpha.3` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
 3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
 4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
 5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard; the Community dashboards picker launches the wizard before creating it.
@@ -75,3 +75,7 @@ Clean-instance test; real-world preview at the founder's installation; visual ed
 The homepage is a welcoming landing page, not a device inventory. The large hero, personal greeting, local date/time, optional live weather and selected shortcuts are free Core functionality. Optional module links appear only when configured; they are local navigation links, not proof that a paid package is installed. Detailed lighting, vehicles, energy, cinema and other controls belong in their own future modules. The current alpha does not include those packages or automated module discovery. The hero image prompt in setup can be copied into a user's own image-capable AI; image generation is optional and external to CottageOS. Save results in the HA www directory and enter the local paths. No photograph is uploaded by CottageOS. The built-in illustration is a generic fallback, not a depiction of the user's actual home. Attribution is now on by default for new configurations; explicit existing opt-outs are honoured.
 
 Select an existing `weather` entity in the setup wizard, or leave it blank. The optional `weather_entity` setting is stored locally in the dashboard. Missing readings display as unavailable rather than fabricated values.
+
+### Your hero image
+
+Core starts with a fictional illustration, with no real property photo, address or house number included. Administrators can use **Personalise your home image** on the hero to open the native editor for a uniquely identified stored Core card; when that is not available, the button provides dashboard settings guidance. Choose local daytime/evening images in the wizard and save through Home Assistant. The copyable AI prompt is optional. No image upload service or photo collection is included.
