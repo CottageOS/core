@@ -84,7 +84,7 @@ class CottageOSCore extends HTMLElement {
 class CottageOSCoreEditor extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});}
   setConfig(c){this._config={...c};this.render();}
-  set hass(h){this._hass=h;if(!this._drawn&&this._config)this.render();}
+  set hass(h){const first=!this._hass;this._hass=h;if(this._config&&(!this._drawn||first))this.render();}
   render(){
     if(!this._config)return;const c=normalize(this._config);this._drawn=true;
     const areaOptions=records(this._hass?.areas).filter(a=>a?.area_id&&a?.name);
