@@ -4,7 +4,7 @@
 
 A smarter home, beautifully organised.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.4.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.5.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
 
 ## What works in this alpha
 
@@ -33,7 +33,7 @@ If installing through the Marketplace, it registers the module automatically. Re
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
 1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.4.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
+2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.5.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
 3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
 4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
 5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard; the Community dashboards picker launches the wizard before creating it.
@@ -83,3 +83,7 @@ Core starts with a fictional illustration, with no real property photo, address 
 ## Core home experience (0.4 alpha)
 
 A new fictional, locally rendered architectural scene has matching day/evening lighting, with no real property or address. Core now has an accessible disclosure navigation menu, a mobile navigation strip, Today (local time and optional weather), six chosen home shortcuts, a separate Favourites view, configured local dashboard links and a Discover view that clearly labels all future packages as planned. No automatic package detection, commercial entitlement system or advanced module control is included. The visual editor and actual menu interactions require live QA; no settings are written without native Home Assistant confirmation.
+
+## Free weather and coastal instruments (0.5 alpha)
+
+Core reuses the original generic slate, linen, leather and four countryside weather illustrations, bundled locally in the JavaScript resource so Marketplace installs them together. The imagery is decorative; readings and daily forecasts are supplied by Home Assistant, never inferred from artwork. Configure any compatible HA weather provider (e.g. Met.no or Met Office; some providers require their own API key). Forecasts use the native daily forecast subscription and show an unavailable message if unsupported. Pressure is converted to hPa only when its unit is recognised; wind, pressure and tide freshness are checked. Brass dial faces are newly drawn and calibrated, with no location engraved. The optional TidesAtlas integration (https://github.com/TidesAtlas/ha-tidesatlas) supplies a chosen station's `*_tide`, `*_next_high_tide`, `*_next_low_tide` and `*_tide_height` sensors; standard entity suffixes are required in this alpha. Choose the tide sensor in setup. The tide hand only displays when adjacent actual predicted turns bracket the current time, using available recorder history. Missing data remains unavailable. Tide predictions are not suitable for navigation. Inland homes omit the tide dial; all instruments can be hidden. Core does not install backend integrations or create helpers automatically. Weather and tide providers may contact their respective external services; Core itself makes no direct external API calls. The original location-labelled plate was intentionally not redistributed. Reference-hand gestures, pressure/wind charts, all 16 weather scenes and forecast icon artwork are still pending. Original artwork ownership and distribution licensing must be documented before stable release.
