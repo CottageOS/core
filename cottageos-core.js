@@ -104,7 +104,7 @@ function coastalModel(h,c,now=Date.now(),history={}){
  for(const type of ["high","low"]){const row=states[ids[type]];if(present(row))add(row.state,type,row.attributes?.height_m);for(const row of history[ids[type]]||[]){const v=row.s??row.state;if(Date.parse(v)<=now)add(v,type,row.a?.height_m??row.attributes?.height_m);}}}
  const all=[...turns.values()].sort((a,b)=>a.t-b.t),upcoming=all.filter(v=>v.t>now),before=all.filter(v=>v.t<=now).pop(),after=upcoming[0];
  const cycle=before&&after&&before.type!==after.type&&after.t-before.t<12*3600000;
- const angle=cycle?(before.type==="low"?180:0)+180*(now-before.t)/(after.t-before.t):null;
+ const angle=cycle?Math.round(((before.type==="low"?180:0)+180*(now-before.t)/(after.t-before.t))*10)/10:null;
  const heightRow=states[ids.height],height=freshReading(heightRow,now,3600000)?finite(heightRow.state):null;
  return {p,bearing,speed:speed!==null&&speed>=0?speed:null,gust:gust!==null&&gust>=0?gust:null,windUnit:clean(a.wind_speed_unit,12),stale:present(w)&&!freshReading(w,now,10800000),tideConfigured:!!c.tide_entity,direction:cycle?(before.type==="low"?"Rising":"Falling"):valid?(tide.state==="rising"?"Rising":"Falling"):null,angle,height,heightUnit:clean(heightRow?.attributes?.unit_of_measurement,12),upcoming:upcoming.slice(0,6)};
 }
@@ -168,7 +168,7 @@ const CSS=`
 @media(max-width:850px){.instrument-board{grid-template-columns:repeat(2,minmax(0,1fr))}.weather-scene{min-height:280px}}
 @media(max-width:599px){.weather-scene{padding:18px;min-height:300px}.weather-head strong{font-size:40px}.weather-head>svg{width:44px;height:44px}.forecast-strip{gap:0}.forecast-strip>div{padding:6px 2px;font-size:11px}.instrument-board{padding:9px;gap:8px}.instrument-reading{padding:8px 4px;min-height:104px}.instrument-reading h3{font-size:15px}.instrument-reading strong{font-size:19px}.instrument-reading small{font-size:11px}.coastal .panel-heading h2{font-size:24px}.coastal .panel-heading .eyebrow{display:none}}
 `;
-const NAV={home:ICONS.home,favourites:"M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z",discover:"M12 2v20M2 12h20M5 5l14 14M19 5 5 19",settings:"M4 7h16M4 12h16M4 17h16",menu:"M4 6h16M4 12h16M4 18h16"};
+const NAV={home:ICONS.home,favourites:"M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z",discover:"M12 2v20M2 12h20M5 5l14 14M19 5 5 19",settings:"M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4",menu:"M4 6h16M4 12h16M4 18h16"};
 function navIcon(k){return '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+(NAV[k]||NAV.home)+'"/></svg>';}
 const PLANNED=["Energy","Lights","Vehicles","Cinema","Climate","Family","System","Guest"];
 const tile=e=>'<button class="quick" type="button" data-entity="'+esc(e.id)+'" '+(e.missing?'disabled':'')+' aria-label="'+esc(e.label+", "+e.value+", open device details")+'">'+icon(e.domain)+'<span><strong>'+esc(e.label)+'</strong><small>'+esc(e.value)+'</small></span></button>';
@@ -206,7 +206,7 @@ class CottageOSCore extends HTMLElement{
   const h=this._hass,id=this._cfg?.tide_entity,ids=tideIds(id);
   if(!this.isConnected||!this._cfg?.instruments||!ids.high||!h?.callWS)return;
   const now=Date.now();if(this._tideKey===id&&now-(this._tideAt||0)<900000)return;
-  this._tideKey=id;this._tideAt=now;this._tideHistory={};const req=this._tideRequest=(this._tideRequest||0)+1;
+  if(this._tideKey!==id)this._tideHistory={};this._tideKey=id;this._tideAt=now;const req=this._tideRequest=(this._tideRequest||0)+1;
   Promise.resolve(h.callWS({type:"history/history_during_period",start_time:new Date(now-24*3600000).toISOString(),end_time:new Date(now).toISOString(),entity_ids:[ids.high,ids.low],minimal_response:false,no_attributes:false,significant_changes_only:false})).then(rows=>{if(req===this._tideRequest&&this._cfg?.tide_entity===id){this._tideHistory=rows||{};this.render();}}).catch(()=>{});
  }
 
@@ -220,7 +220,7 @@ class CottageOSCore extends HTMLElement{
   const favorites=model.favorites.slice(0,6),weather=weatherSummary(h,c.weather_entity),page=this._page||"home";
   const coastal=coastalModel(h,c,Date.now(),this._tideKey===c.tide_entity?this._tideHistory||{}:{});const signature=JSON.stringify([c,theme,clock,model.favorites,weather,coastal,this._forecast,Boolean(h.user?.is_admin),page]);if(signature===this._signature)return;this._signature=signature;
   const active=this.shadowRoot.activeElement?.dataset?.entity;
-  const menuOpen=Boolean(this.shadowRoot.querySelector(".menu")?.open);
+  const menuOpen=Boolean(this.shadowRoot.querySelector(".menu")?.open),tideOpen=Boolean(this.shadowRoot.querySelector(".tide-table")?.open);
   const photo=clock.night?(c.night_image||c.image):(c.image||c.night_image),admin=Boolean(h.user?.is_admin);
   const navButton=(key,label)=>'<button type="button" data-view="'+key+'" '+(page===key?'aria-current="page"':'')+'>'+navIcon(key)+'<span>'+label+'</span></button>';
   const links=c.modules.map(m=>'<a href="'+esc(m.path)+'">'+moduleIcon(m.name)+'<span>'+esc(m.name)+'</span></a>').join("");
@@ -242,6 +242,7 @@ class CottageOSCore extends HTMLElement{
   const home=hero+setup+'<div class="home-body">'+quick+today+'</div>'+weatherHTML(weather,clock,h,c,this._forecast)+(c.instruments?coastalHTML(coastal,clock,h,c):"")+spaces;
   const top='<header class="topbar"><div class="header-left">'+menu+'<div class="brand">'+(c.show_attribution?LOGOS[theme]:'<span class="home-label">'+esc(c.name)+'</span>')+'</div></div><div class="topright"><div class="header-clock"><strong>'+esc(clock.time)+'</strong>'+esc(clock.date)+'</div>'+(admin?'<a class="settings" href="/config/lovelace/dashboards" aria-label="Dashboard settings">'+navIcon("settings")+'</a>':'')+'</div></header>';
   this.shadowRoot.innerHTML='<style>'+CSS+'</style><main class="shell" style="'+cssTokens(theme,c.accent)+';--slate-art:url(&quot;'+MATERIALS.slate+'&quot;);--linen-art:url(&quot;'+MATERIALS.linen+'&quot;);--leather-art:url(&quot;'+MATERIALS.leather+'&quot;)">'+top+(page==="discover"?discover:page==="favourites"?favouritePage:home)+'<footer class="foot"><span>'+esc(c.name)+'</span>'+(c.show_attribution?'<span>Powered by CottageOS · '+VERSION+'</span>':'')+'</footer><nav class="mobile-nav" aria-label="Quick navigation">'+navButton("home","Home")+navButton("favourites","Favourites")+navButton("discover","Discover")+'</nav></main>';
+  const tideTable=this.shadowRoot.querySelector(".tide-table");if(tideTable&&tideOpen)tideTable.open=true;
   const img=this.shadowRoot.querySelector(".hero-art img");if(img)img.onerror=()=>{img.hidden=true;};
   if(active){[...this.shadowRoot.querySelectorAll("button[data-entity]")].find(b=>b.dataset.entity===active&&!b.disabled)?.focus({preventScroll:true});}
  }
