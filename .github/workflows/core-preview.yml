@@ -14,19 +14,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check package and configuration
+      - name: Check distribution, strategy and configuration
         run: |
           node --version
           google-chrome --version
-          if test -f tools/build.mjs; then node tools/build.mjs --check; fi
+          node tools/build.mjs --check
+          node --input-type=module --check < cottageos-core.js
+          node tests/package.mjs
           node tests/model.test.mjs
-          if test -f tests/features.mjs; then node tests/features.mjs; fi
-      - name: Exercise fictional households in Chromium
-        if: ${{ hashFiles('tests/browser.mjs') != '' }}
+          node tests/features.mjs
+      - name: Exercise fictional households and cryptography in Chrome
         run: node tests/browser.mjs
-      - uses: actions/upload-artifact@v4
-        if: ${{ always() && hashFiles('test-results/*.png') != '' }}
-        with:
-          name: fictional-home
-          path: test-results/*.png
-          retention-days: 7
