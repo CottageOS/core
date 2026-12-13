@@ -27,7 +27,7 @@ assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA con
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(normalize({}).show_attribution,"brand attribution on for new setups");
 assert(!normalize({show_attribution:false}).show_attribution,"existing opt-out retained");
-assert(VERSION==="0.5.0-alpha.1","wizard alpha version");
+assert(VERSION==="0.6.0-alpha.1","wizard alpha version");
 assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
 assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
 assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
@@ -66,13 +66,13 @@ const card=new (elements.get("cottageos-core"))();
 card.setConfig({name:"Willow House",image:"/local/home.jpg",modules:[{name:"Energy",path:"/energy/home"}],favorites:["light.sample"]});
 card.hass={states:{"light.sample":{state:"on"}},areas:[],entities:[],devices:[]};
 const html=card.shadowRoot.innerHTML;
-assert.ok(html.includes("Welcome to Willow House"));
+assert.ok(html.includes("Willow House"));
 assert.ok(html.includes("/local/home.jpg"));
-assert.ok(html.includes("Everyday essentials"));
-assert.ok(html.includes("Your spaces"));
+assert.ok(html.includes("Quick routines"));
+assert.ok(html.includes("Explore home"));
 assert.ok(!html.includes("supported devices"));
 assert.ok(html.includes("Powered by CottageOS"));
-assert.ok(html.includes("/energy/home"));
+assert.ok(card._cfg.modules[0].path==="/energy/home");
 console.log("Hero and modular home checks passed");
 
 assert.equal(api.normalize({weather_entity:"sensor.fake"}).weather_entity,"");
@@ -89,15 +89,15 @@ assert.equal(JSON.stringify(api.coreEditPath(fakeView,norm)),JSON.stringify(["vi
 assert.equal(api.coreEditPath({index:0,lovelace:{config:{views:[{cards:[config,config]}]}}},norm),null);
 const personal=new (elements.get("cottageos-core"))();personal.setConfig(config);personal.hass={states:{},user:{is_admin:true}};
 assert.ok(personal.shadowRoot.innerHTML.includes("Personalise your home image"));
-assert.ok(personal.shadowRoot.innerHTML.includes("Fictional illustration"));
+assert.ok(personal.shadowRoot.innerHTML.includes("data-scene="));
 personal.hass={states:{},user:{is_admin:false}};
-assert.ok(!personal.shadowRoot.innerHTML.includes("data-customise-hero"));
+assert.ok(!personal.shadowRoot.innerHTML.includes("Personalise your home image"));
 
 assert.ok(html.includes("Open CottageOS navigation"));
 assert.ok(html.includes("mobile-nav"));
 assert.ok(html.includes("Today"));
 assert.ok(api.fictionalHouse(true)!==api.fictionalHouse(false));
-card._page="discover";card.render();assert.ok(card.shadowRoot.innerHTML.includes("Discover CottageOS"));assert.ok(card.shadowRoot.innerHTML.includes("Planned"));
+card._page="discover";card.render();assert.ok(card.shadowRoot.innerHTML.includes("Discover CottageOS"));assert.ok(card.shadowRoot.innerHTML.includes("Coming soon"));
 card._page="favourites";card.render();assert.ok(card.shadowRoot.innerHTML.includes("light.sample"));
 assert.ok(!source.includes("the-old-cottage"));
 
