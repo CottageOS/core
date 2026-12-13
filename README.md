@@ -16,7 +16,17 @@ CottageOS Core is the free foundation for personal Home Assistant dashboards. Th
 
 No cloud account, analytics, external requests or AI service are required. The alpha does not modify your automations or install backend integrations. Home Assistant permissions still apply. The card is not an access-control boundary.
 
-## Side-by-side installation (development only)
+## Early access through Home Assistant Marketplace / HACS
+
+**Development preview only:** catalogue approval has not been obtained, and this build is not yet verified on a clean Home Assistant instance. Do not replace your existing dashboard.
+
+<!-- ha-marketplace:exclude-start -->
+For early-access testing, open [CottageOS Core in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=CottageOS&repository=core&category=plugin), or go to Settings → Marketplace → Add from link and enter `CottageOS/core` (Dashboard category). Connect GitHub and review the community-content warning yourself. Older HACS users can add the same repository as a Dashboard custom repository, but compatibility before 2026.12 is not yet tested.
+<!-- ha-marketplace:exclude-end -->
+
+If installing through the Marketplace, it registers the module automatically. Reload the frontend, create a separate dashboard, and follow the configuration example below; do not add a duplicate resource. The minimum version declared for the initial release is 2026.12.0, as a conservative development target, not a tested compatibility guarantee.
+
+## Side-by-side manual installation (development only)
 
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
@@ -46,6 +56,10 @@ Optional properties: `image` (local /local/ image path), `accent` (#RRGGBB), `ar
 ## Development
 
 Run `node tests/model.test.mjs` (Node 20+). The pure model tests do not replace browser testing. Current target: recent Home Assistant frontend; supported version range is not established until clean-instance validation. No HACS/Marketplace release has been made. Source is public for development; a distribution licence has not yet been selected, so do not assume an open-source licence grant.
+
+## Coming to CottageOS
+
+Core is intended to remain free. Optional separately distributed modules are planned: Energy (solar, batteries, EVs and cost insights), Cinema (media and lighting), Climate, Family, System and Guest. These are roadmap items, not available downloads or required purchases. No paid feature is bundled into this Marketplace plugin. See [CottageOS.com](https://cottageos.com) for the project.
 
 ## Next steps
 
