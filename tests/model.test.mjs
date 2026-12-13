@@ -4,7 +4,7 @@ const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf
 const elements=new Map();
 const fakeWindow={};
 class FakeElement {attachShadow(){this.shadowRoot={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},innerHTML:""};return this.shadowRoot;}}
-const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens,homeTime,weatherSummary,coreEditPath,fictionalHouse};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
+const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens,homeTime,weatherSummary,coreEditPath,fictionalHouse,coastalModel,tideIds,dial,forecastHTML};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
 function runTests(api,assert) {
 const {normalize,buildModel,safePath,localImage,esc,cssTokens,VERSION}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
@@ -27,7 +27,7 @@ assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA con
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(normalize({}).show_attribution,"brand attribution on for new setups");
 assert(!normalize({show_attribution:false}).show_attribution,"existing opt-out retained");
-assert(VERSION==="0.4.0-alpha.1","wizard alpha version");
+assert(VERSION==="0.5.0-alpha.1","wizard alpha version");
 assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
 assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
 assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
@@ -100,3 +100,21 @@ assert.ok(api.fictionalHouse(true)!==api.fictionalHouse(false));
 card._page="discover";card.render();assert.ok(card.shadowRoot.innerHTML.includes("Discover CottageOS"));assert.ok(card.shadowRoot.innerHTML.includes("Planned"));
 card._page="favourites";card.render();assert.ok(card.shadowRoot.innerHTML.includes("light.sample"));
 assert.ok(!source.includes("the-old-cottage"));
+
+const now=Date.now(),stamp=new Date(now).toISOString();
+const coastalHass={states:{"weather.demo":{state:"cloudy",last_updated:stamp,attributes:{pressure:1022.4,pressure_unit:"hPa",wind_bearing:247,wind_speed:7.2,wind_speed_unit:"mph"}},"sensor.demo_tide":{state:"rising",last_updated:stamp,attributes:{upcoming:[{time:new Date(now-3600000).toISOString(),type:"low"},{time:new Date(now+3600000).toISOString(),type:"high"}]}}}};
+const coastCfg=api.normalize({weather_entity:"weather.demo",tide_entity:"sensor.demo_tide"});
+const coast=api.coastalModel(coastalHass,coastCfg,now);
+assert.equal(coast.p,1022.4);
+assert.equal(coast.bearing,247);
+assert.equal(coast.direction,"Rising");
+assert.equal(coast.angle,270);
+assert.equal(api.coastalModel(coastalHass,coastCfg,now+4*3600000).p,null);
+assert.equal(api.tideIds("sensor.demo_tide").high,"sensor.demo_next_high_tide");
+assert.equal(api.normalize({instruments:false}).instruments,false);
+assert.equal(api.coastalModel({},api.normalize({}),now).tideConfigured,false);
+assert.ok(api.forecastHTML([{datetime:stamp,temperature:12,templow:7,precipitation_probability:0}],"°C","Europe/London").includes("0% rain"));
+assert.ok(api.dial("pressure",{p:null},{time:"12:00"}).includes("BAROMETER"));
+assert.ok(html.includes("Today’s weather"));
+assert.ok(html.includes("data:image/webp;base64"));
+assert.ok(!source.includes("ryde_next_high_tide"));
