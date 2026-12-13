@@ -1,9 +1,9 @@
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf8");
-const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION};"))(class {},{get:()=>undefined,define:()=>{}},{});
+const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens};"))(class {},{get:()=>undefined,define:()=>{}},{});
 function runTests(api,assert) {
-const {normalize,buildModel,safePath,localImage,esc}=api;
+const {normalize,buildModel,safePath,localImage,esc,cssTokens}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
 assert(cfg.name==="Willow House","trim name");
 assert(normalize({}).name==="My Home","default home identity");
@@ -23,6 +23,10 @@ assert(buildModel(hass,normalize({auto_rooms:false})).rooms.length===0,"discover
 assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA context");
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(!normalize({}).show_attribution,"attribution off by default");
+assert(normalize({accent:"#aabbcc"}).accent==="#AABBCC","normalize valid accent");
+assert(normalize({accent:"red"}).accent==="","reject invalid accent");
+assert(cssTokens("light","#FFFFFF").includes("--cottageos-brand-primary:#304B3D"),"low contrast accent falls back");
+assert(cssTokens("light","#553366").includes("--cottageos-brand-primary:#553366"),"valid contrast accent applied");
 }
 runTests(api,(ok,label)=>assert.ok(ok,label));
 console.log("Core model tests passed");
