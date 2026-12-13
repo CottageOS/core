@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf8");
 const elements=new Map();
 const fakeWindow={};
-class FakeElement {attachShadow(){this.shadowRoot={};return this.shadowRoot;}}
-const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
+class FakeElement {attachShadow(){this.shadowRoot={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},innerHTML:""};return this.shadowRoot;}}
+const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens,homeTime};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
 function runTests(api,assert) {
 const {normalize,buildModel,safePath,localImage,esc,cssTokens,VERSION}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
@@ -25,8 +25,9 @@ assert(buildModel(hass,normalize({areas:["b"]})).rooms.length===1,"explicit room
 assert(buildModel(hass,normalize({auto_rooms:false})).rooms.length===0,"discovery disabled");
 assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA context");
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
-assert(!normalize({}).show_attribution,"attribution off by default");
-assert(VERSION==="0.2.0-alpha.2","wizard alpha version");
+assert(normalize({}).show_attribution,"brand attribution on for new setups");
+assert(!normalize({show_attribution:false}).show_attribution,"existing opt-out retained");
+assert(VERSION==="0.3.0-alpha.1","wizard alpha version");
 assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
 assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
 assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
@@ -57,3 +58,19 @@ assert.equal(generated.views[0].cards[0].setup_complete,true);
 assert.equal(pending.views[0].cards[0].setup_complete,false);
 assert.equal(new (elements.get("cottageos-dashboard-editor"))().configType,"custom:cottageos");
 console.log("Dashboard strategy tests passed");
+
+assert.equal(api.normalize({night_image:"/local/evening.jpg"}).night_image,"/local/evening.jpg");
+assert.equal(api.normalize({night_image:"https://example.test/evening.jpg"}).night_image,"");
+assert.equal(api.homeTime({config:{time_zone:"Europe/London"}},new Date("2026-12-13T20:00:00Z")).night,true);
+const card=new (elements.get("cottageos-core"))();
+card.setConfig({name:"Willow House",image:"/local/home.jpg",modules:[{name:"Energy",path:"/energy/home"}],favorites:["light.sample"]});
+card.hass={states:{"light.sample":{state:"on"}},areas:[],entities:[],devices:[]};
+const html=card.shadowRoot.innerHTML;
+assert.ok(html.includes("Welcome to Willow House"));
+assert.ok(html.includes("/local/home.jpg"));
+assert.ok(html.includes("Everyday essentials"));
+assert.ok(html.includes("Your spaces"));
+assert.ok(!html.includes("supported devices"));
+assert.ok(html.includes("Powered by CottageOS"));
+assert.ok(html.includes("/energy/home"));
+console.log("Hero and modular home checks passed");
