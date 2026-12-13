@@ -1,5 +1,7 @@
 # CottageOS Core
 
+![CottageOS — approved brand logo](https://raw.githubusercontent.com/CottageOS/core/main/brand/logo.svg)
+
 A smarter home, beautifully organised.
 
 CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.1.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
