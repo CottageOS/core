@@ -26,3 +26,14 @@ jobs:
           node tests/presentation.mjs
       - name: Exercise fictional households and cryptography in Chrome
         run: node tests/browser.mjs
+  validate-hacs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Validate the free dashboard repository
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: plugin
+          comment: "false"
