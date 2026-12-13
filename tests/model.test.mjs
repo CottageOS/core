@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf8");
 const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens};"))(class {},{get:()=>undefined,define:()=>{}},{});
 function runTests(api,assert) {
-const {normalize,buildModel,safePath,localImage,esc,cssTokens}=api;
+const {normalize,buildModel,safePath,localImage,esc,cssTokens,VERSION}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
 assert(cfg.name==="Willow House","trim name");
 assert(normalize({}).name==="My Home","default home identity");
@@ -23,6 +23,15 @@ assert(buildModel(hass,normalize({auto_rooms:false})).rooms.length===0,"discover
 assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA context");
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(!normalize({}).show_attribution,"attribution off by default");
+assert(VERSION==="0.2.0-alpha.1","wizard alpha version");
+assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
+assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
+assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
+assert(normalize({room_columns:99}).room_columns===0,"invalid room columns fall back");
+assert(normalize({room_preferences:[{id:"a",name:"Snug",icon:"bad"}]}).room_preferences[0].icon==="home","invalid room icon falls back");
+assert(buildModel(hass,normalize({room_preferences:[{id:"a",name:"Snug",icon:"media_player"}]})).rooms[0].name==="Snug","custom room name");
+assert(buildModel(hass,normalize({room_preferences:[{id:"a",name:"Snug",icon:"media_player"}]})).rooms[0].icon==="media_player","custom room icon");
+assert(normalize({greeting:" Welcome home "}).greeting==="Welcome home","custom greeting");
 assert(normalize({accent:"#aabbcc"}).accent==="#AABBCC","normalize valid accent");
 assert(normalize({accent:"red"}).accent==="","reject invalid accent");
 assert(cssTokens("light","#FFFFFF").includes("--cottageos-brand-primary:#304B3D"),"low contrast accent falls back");
