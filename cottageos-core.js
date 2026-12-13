@@ -1,6 +1,6 @@
-/* CottageOS Core 0.2.0-alpha.1 | brand v1.0 | standalone Lovelace card */
+/* CottageOS Core 0.2.0-alpha.2 | brand v1.0 | standalone Lovelace card */
 const BRAND = {"light":{"brand-primary":"#304B3D","brand-sage":"#788B70","brand-brass":"#9D7545","bg":"#F5F1E9","surface":"#FCFAF5","surface-muted":"#E7E9DF","text":"#293830","text-muted":"#59665C","line":"#D8DCD1","on-primary":"#FFFFFF","focus":"#72552F","success":"#386348","warning":"#805418","danger":"#A33C36","info":"#385D78"},"dark":{"brand-primary":"#B4C6A7","brand-sage":"#788B70","brand-brass":"#9D7545","bg":"#19231E","surface":"#23312A","surface-muted":"#2D3B33","text":"#F5F1E9","text-muted":"#BBC7B9","line":"#435348","on-primary":"#203027","focus":"#E0B87A","success":"#A5D6AB","warning":"#F4C47A","danger":"#FFAAA3","info":"#A8CBE2"},"typography":{"interface":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","display":"Georgia, \"Times New Roman\", serif","metadata":12,"secondary":14,"body":16,"lead":18,"cardHeading":[20,24],"pageTitle":[28,32],"sectionHeadline":[36,44],"hero":[48,76]}};
-const VERSION = "0.2.0-alpha.1";
+const VERSION = "0.2.0-alpha.2";
 const DOMAINS = new Set(["light","climate","cover","fan","media_player","sensor","binary_sensor","switch","weather"]);
 const AUTO_DOMAINS = new Set(["light","climate","cover","fan"]);
 const ID = /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/;
@@ -93,6 +93,8 @@ const WIZARD_CSS=`
 
 class CottageOSCoreEditor extends HTMLElement {
   constructor(){super();this.attachShadow({mode:"open"});this._step=0;}
+  get configType(){return "custom:cottageos-core";}
+  get isStrategy(){return false;}
   setConfig(config){
     const sig=JSON.stringify(config);
     if(sig===this._incoming)return;
@@ -147,7 +149,7 @@ class CottageOSCoreEditor extends HTMLElement {
     const areaOptions=this.areaOptions();this._shownAreas=areaOptions;
     let content="";
     if(this._finished){
-      content='<h2>Your home is ready</h2><p>Settings applied to the card. Select Save in Home Assistant to keep them on all devices.</p>'+this.preview()+'<button type="button" id="restart">Review settings again</button>';
+      content='<h2>Your home is ready</h2><p>'+(this.isStrategy?"Setup complete. Confirm the dashboard in Home Assistant to keep these settings on all devices.":"Settings applied to the card. Select Save in Home Assistant to keep them on all devices.")+'</p>'+this.preview()+'<button type="button" id="restart">Review settings again</button>';
     }else if(this._step===0){
       content='<p>Start with the identity of your home. You can change every setting later.</p><label>Home name'+input("name",d.name,100,"My Home")+'</label><label>Welcome message (optional)'+input("greeting",d.greeting,140,"Comfort and control, in one place.")+'</label><label>Home photograph (optional)'+input("image",d.image,250,"/local/my-home.jpg")+'<small>Use an image already in your Home Assistant www folder. You can skip this and add one later.</small></label>';
     }else if(this._step===1){
@@ -162,7 +164,7 @@ class CottageOSCoreEditor extends HTMLElement {
     }else if(this._step===4){
       content='<p>Connect existing local Home Assistant dashboards to your home navigation. You do not need any other CottageOS module to use Core.</p><label>Optional dashboard links<textarea name="modules" rows="5" placeholder="Energy | /cottage-energy/home">'+esc(d.modules.filter(m=>m.name&&m.path).map(m=>m.name+" | "+m.path).join("\n"))+'</textarea><small>One link per line, in the format Name | /dashboard/view. Leave blank if you prefer.</small></label><p>Energy, Cinema and other optional CottageOS experiences are planned, not installed or required by this wizard.</p>';
     }else{
-      content=this.preview()+'<ul class="summary-list"><li>Theme: '+esc(d.theme)+'</li><li>Rooms: '+(d.auto_rooms&&!d.areas.length?"Automatic":d.areas.length?d.areas.length+" selected":"None")+'</li><li>Favourites: '+d.favorites.length+'</li><li>Dashboard links: '+d.modules.length+'</li><li>Attribution: '+(d.show_attribution?"Shown":"Hidden")+'</li></ul><p>Your choices are saved in this Home Assistant dashboard configuration. No devices, automations, account settings or area names will be changed.</p><small>After selecting Finish setup, save the dashboard in Home Assistant.</small>';
+      content=this.preview()+'<ul class="summary-list"><li>Theme: '+esc(d.theme)+'</li><li>Rooms: '+(d.auto_rooms&&!d.areas.length?"Automatic":d.areas.length?d.areas.length+" selected":"None")+'</li><li>Favourites: '+d.favorites.length+'</li><li>Dashboard links: '+d.modules.length+'</li><li>Attribution: '+(d.show_attribution?"Shown":"Hidden")+'</li></ul><p>Your choices are saved in this Home Assistant dashboard configuration. No devices, automations, account settings or area names will be changed.</p><small>After selecting Finish setup, confirm or save the dashboard in Home Assistant.</small>';
     }
     this.shadowRoot.innerHTML='<style>'+WIZARD_CSS+'</style><div class="wizard" style="'+cssTokens(this.theme(),hex(d.accent))+'">'+(this._finished?content:'<form><p class="step">Step '+(this._step+1)+' of '+WIZARD_STEPS.length+'</p><div class="progress" aria-hidden="true">'+WIZARD_STEPS.map((_,i)=>'<span class="'+(i<=this._step?"done":"")+'"></span>').join("")+'</div><h2 tabindex="-1">'+WIZARD_STEPS[this._step]+'</h2>'+content+'<p class="error" id="status" role="alert"></p><div class="actions">'+(this._step?'<button type="button" id="back">Back</button>':'<span></span>')+'<button type="submit" class="primary">'+(this._step===WIZARD_STEPS.length-1?"Finish setup":"Continue")+'</button></div></form>')+'</div>';
     if(this._finished){this.shadowRoot.querySelector("#restart").onclick=()=>{this._finished=false;this._step=0;this.render();};return;}
@@ -174,12 +176,33 @@ class CottageOSCoreEditor extends HTMLElement {
       for(const key of ["theme","accent"]){f.elements[key].addEventListener("change",()=>{if(this.capture())this.render();});}
     }
     f.onsubmit=e=>{e.preventDefault();if(!this.capture())return;if(this._step<WIZARD_STEPS.length-1){this._step++;this.render();this.shadowRoot.querySelector("h2")?.focus();return;}
-      const config={...this._config,...normalize({...this._draft,setup_complete:true}),type:"custom:cottageos-core"};
+      const config={...this._config,...normalize({...this._draft,setup_complete:true}),type:this.configType};
       this._config=config;this._draft=normalize(config);this._incoming=JSON.stringify(config);this._finished=true;this.render();
       this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
     };
   }
 }
+// Native Community dashboards template (Home Assistant 2026.5+).
+// Generates configuration only; no calls to create or modify dashboards on import.
+class CottageOSDashboardEditor extends CottageOSCoreEditor {
+  get configType(){return "custom:cottageos";}
+  get isStrategy(){return true;}
+}
+class CottageOSDashboardStrategy extends HTMLElement {
+  static configRequired=true;
+  static registryDependencies=[];
+  static getCreateSuggestions(){return {title:"CottageOS",icon:"mdi:home-outline"};}
+  static getStubConfig(){return {type:"custom:cottageos",...CottageOSCore.getStubConfig()};}
+  static getConfigElement(){return document.createElement("cottageos-dashboard-editor");}
+  static async generate(config={},hass){
+    const settings=normalize({...config,setup_complete:config.setup_complete===true});
+    return {title:settings.name,views:[{title:"Home",path:"home",type:"panel",cards:[{...settings,type:"custom:cottageos-core"}]}]};
+  }
+}
+if(!customElements.get("cottageos-dashboard-editor"))customElements.define("cottageos-dashboard-editor",CottageOSDashboardEditor);
+if(!customElements.get("ll-strategy-dashboard-cottageos"))customElements.define("ll-strategy-dashboard-cottageos",CottageOSDashboardStrategy);
+window.customStrategies=window.customStrategies||[];
+if(!window.customStrategies.some(s=>s.type==="cottageos"&&s.strategyType==="dashboard"))window.customStrategies.push({type:"cottageos",strategyType:"dashboard",name:"CottageOS",description:"Make it your home with a guided setup and automatic room discovery.",documentationURL:"https://github.com/CottageOS/core"});
 if(!customElements.get("cottageos-core"))customElements.define("cottageos-core",CottageOSCore);
 if(!customElements.get("cottageos-core-editor"))customElements.define("cottageos-core-editor",CottageOSCoreEditor);
 window.customCards=window.customCards||[];
