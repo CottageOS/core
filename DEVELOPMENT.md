@@ -22,3 +22,7 @@
 - [ ] Only then promote to daily usage or public stable release.
 
 Energy should consume a versioned shared module contract. Do not embed household-specific entity IDs or automatically create electrical-control automations. Keep read-only monitoring as its first release.
+
+## 0.2.0-alpha.1 onboarding
+
+Six-step editor wizard, draft retained during navigation, existing configurations preserved, local room aliases/icons and responsive layout. 29 pure-model assertions passed in a JavaScript isolate plus 3 new render smoke checks. No real editor DOM interaction, native Save persistence, visual QA or clean-instance testing has yet been verified. Marketplace installation alone does not launch setup; add the card to a separate dashboard to enter the wizard. No backend integration, device writes or localStorage used. A fully automated installation/dashboard creation flow remains a later release gate.
