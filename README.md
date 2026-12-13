@@ -4,7 +4,7 @@
 
 A smarter home, beautifully organised.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.1.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.2.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
 
 ## What works in this alpha
 
@@ -14,7 +14,7 @@ CottageOS Core is the free foundation for personal Home Assistant dashboards. Th
 - Room light counts, supported device states and manually configured favourites.
 - Device details through Home Assistant's own more-info dialog; Core does not issue service calls.
 - Optional navigation links to locally installed modules, and optional CottageOS attribution.
-- Visual card editor; configuration lives in Home Assistant's dashboard configuration, not an external account.
+- Six-step guided setup in the native Home Assistant visual card editor; home name, welcome message, local photo, theme/accent, responsive room layout, selected rooms, custom display names and icons, favourites, local module links and review. Configuration lives in the saved Home Assistant dashboard, not an external account.
 
 No cloud account, analytics, external requests or AI service are required. The alpha does not modify your automations or install backend integrations. Home Assistant permissions still apply. The card is not an access-control boundary.
 
@@ -33,10 +33,10 @@ If installing through the Marketplace, it registers the module automatically. Re
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
 1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.1.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
+2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.2.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
 3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
 4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
-5. Edit the card through Home Assistant's visual editor. Set the home name, optional local image, favourite entities and rooms, apply settings, then save the dashboard.
+5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard or open a wizard.
 6. Review phone, tablet and desktop before using it daily. To remove the alpha, remove only its new dashboard and resource, then delete the copied JS file.
 
 ```yaml
@@ -48,10 +48,13 @@ views:
     cards:
       - type: custom:cottageos-core
         name: My Home
+        setup_complete: false
         theme: system
         auto_rooms: true
         show_attribution: false
 ```
+
+Optional additional properties: `greeting`, `room_columns` (0 automatic or 1–3), `room_preferences` (objects with id, name and icon). `setup_complete: false` displays the onboarding reminder; existing configurations without this flag retain their current behaviour. The wizard only modifies this card configuration. Home Assistant locale and units are inherited; standalone household profiles and automatic dashboard creation are future work.
 
 Optional properties: `image` (local /local/ image path), `accent` (#RRGGBB), `areas` (list of HA area IDs; nonempty selection takes precedence), `favorites` (list of entity IDs), `modules` (list of objects containing name and local path). Missing entities remain labelled unavailable. Automatic discovery is restricted to lights, climate, covers and fans; hidden, disabled and diagnostic/config entities are excluded. Other supported entities can be explicitly selected as favourites. The room list is limited to 40 areas and 12 devices per area in this alpha; additional devices can be favourited.
 
