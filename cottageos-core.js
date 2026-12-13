@@ -1,6 +1,6 @@
-/* CottageOS Core 0.1.0-alpha.1 | brand v1.0 | standalone Lovelace card */
+/* CottageOS Core 0.2.0-alpha.1 | brand v1.0 | standalone Lovelace card */
 const BRAND = {"light":{"brand-primary":"#304B3D","brand-sage":"#788B70","brand-brass":"#9D7545","bg":"#F5F1E9","surface":"#FCFAF5","surface-muted":"#E7E9DF","text":"#293830","text-muted":"#59665C","line":"#D8DCD1","on-primary":"#FFFFFF","focus":"#72552F","success":"#386348","warning":"#805418","danger":"#A33C36","info":"#385D78"},"dark":{"brand-primary":"#B4C6A7","brand-sage":"#788B70","brand-brass":"#9D7545","bg":"#19231E","surface":"#23312A","surface-muted":"#2D3B33","text":"#F5F1E9","text-muted":"#BBC7B9","line":"#435348","on-primary":"#203027","focus":"#E0B87A","success":"#A5D6AB","warning":"#F4C47A","danger":"#FFAAA3","info":"#A8CBE2"},"typography":{"interface":"system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif","display":"Georgia, \"Times New Roman\", serif","metadata":12,"secondary":14,"body":16,"lead":18,"cardHeading":[20,24],"pageTitle":[28,32],"sectionHeadline":[36,44],"hero":[48,76]}};
-const VERSION = "0.1.0-alpha.1";
+const VERSION = "0.2.0-alpha.1";
 const DOMAINS = new Set(["light","climate","cover","fan","media_player","sensor","binary_sensor","switch","weather"]);
 const AUTO_DOMAINS = new Set(["light","climate","cover","fan"]);
 const ID = /^[a-z_][a-z0-9_]*\.[a-z0-9_]+$/;
@@ -10,9 +10,9 @@ const list = (v) => Array.isArray(v) ? [...new Set(v.filter(x=>typeof x==="strin
 const safePath = v => typeof v==="string" && /^\/(?!\/)[a-zA-Z0-9_./-]+$/.test(v) && !v.split("/").includes("..") ? v : "";
 const localImage = v => {const p=safePath(v);return p.startsWith("/local/") && /\.(png|jpe?g|webp|avif|gif)$/i.test(p)?p:"";};
 function normalize(c={}) {
-  return {name:clean(c.name)||"My Home", image:localImage(c.image), theme:["light","dark","system"].includes(c.theme)?c.theme:"system",
+  return {name:clean(c.name)||"My Home", greeting:clean(c.greeting,140), setup_complete:c.setup_complete!==false, image:localImage(c.image), theme:["light","dark","system"].includes(c.theme)?c.theme:"system",
     accent:hex(c.accent), show_attribution:c.show_attribution===true, auto_rooms:c.auto_rooms!==false,
-    areas:list(c.areas).slice(0,40), favorites:list(c.favorites).filter(x=>ID.test(x)&&DOMAINS.has(x.split(".")[0])).slice(0,24),
+    areas:list(c.areas).slice(0,40), room_columns:[1,2,3].includes(c.room_columns)?c.room_columns:0, room_preferences:(Array.isArray(c.room_preferences)?c.room_preferences:[]).filter(r=>r&&clean(r.id,100)).slice(0,40).map(r=>({id:clean(r.id,100),name:clean(r.name,60),icon:["home","light","climate","cover","fan","media_player","weather"].includes(r.icon)?r.icon:"home"})), favorites:list(c.favorites).filter(x=>ID.test(x)&&DOMAINS.has(x.split(".")[0])).slice(0,24),
     modules:(Array.isArray(c.modules)?c.modules:[]).filter(m=>m&&clean(m.name,40)&&safePath(m.path)).slice(0,12).map(m=>({name:clean(m.name,40),path:safePath(m.path)}))};
 }
 const hex = v => typeof v==="string" && /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : "";
@@ -44,7 +44,7 @@ function buildModel(hass={},cfg) {
     .sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,40).map(a=>{
       const all=[...new Set(byArea.get(a.area_id)??[])].sort();
       const entries=all.slice(0,12).map(stateModel);
-      return {id:a.area_id,name:clean(a.name),entries,total:all.length,lightsOn:all.filter(id=>id.startsWith("light.")&&states[id]?.state==="on").length};
+      const pref=cfg.room_preferences?.find(r=>r.id===a.area_id);return {id:a.area_id,name:pref?.name||clean(a.name),icon:pref?.icon||"home",entries,total:all.length,lightsOn:all.filter(id=>id.startsWith("light.")&&states[id]?.state==="on").length};
     });
   return {rooms,favorites:cfg.favorites.map(stateModel),registryAvailable:areas.length>0 && entities.length>0};
 }
@@ -61,8 +61,9 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0 0 16px;border-
 section{margin-bottom:32px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.room{min-width:0;background:var(--cottageos-surface);border:1px solid var(--cottageos-line);border-radius:12px;padding:16px}.roomhead{display:flex;gap:8px;align-items:center;color:var(--cottageos-text)}.roomhead svg{flex:none;color:var(--cottageos-brand-primary)}.summary{font-size:14px;margin:8px 0 12px}.rows{display:grid;gap:8px}
 button{font:inherit;color:inherit;cursor:pointer;text-align:left;min-width:0;min-height:48px;border:1px solid var(--cottageos-line);background:var(--cottageos-surface-muted);border-radius:10px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;padding:12px;width:100%}button svg{color:var(--cottageos-brand-primary)}button strong,button small{display:block;overflow-wrap:anywhere}button strong{font-size:14px;font-weight:600}button small{color:var(--cottageos-text-muted);font-size:12px;font-variant-numeric:tabular-nums}button[data-on="true"]{border-color:var(--cottageos-brand-primary)}button:disabled{cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--cottageos-focus);outline-offset:3px}button:not(:disabled):hover,a:hover{border-color:var(--cottageos-brand-primary)}
 .empty{padding:16px;border:1px dashed var(--cottageos-line);border-radius:12px}.foot{font-size:12px;color:var(--cottageos-text-muted);border-top:1px solid var(--cottageos-line);padding-top:16px}.notice{font-size:14px}
-@media(max-width:1023px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:24px}}
-@media(max-width:599px){.grid{grid-template-columns:1fr}.shell{padding:16px;border-radius:12px}.hero{grid-template-columns:1fr}.hero img{width:100%;height:140px}h1{font-size:32px}h2{font-size:24px}}
+.rooms[data-columns="1"]{grid-template-columns:1fr}.rooms[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms[data-columns="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1023px){.rooms[data-columns="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:24px}}
+@media(max-width:599px){.grid,.rooms[data-columns]{grid-template-columns:1fr}.shell{padding:16px;border-radius:12px}.hero{grid-template-columns:1fr}.hero img{width:100%;height:140px}h1{font-size:32px}h2{font-size:24px}}
 `;
 const tile=e=>'<button type="button" data-entity="'+esc(e.id)+'" data-on="'+e.on+'" '+(e.missing?'disabled':'')+' aria-label="'+esc(e.label+", "+e.value+", open device details")+'">'+icon(e.domain)+'<span><strong>'+esc(e.label)+'</strong><small>'+esc(e.value)+'</small></span></button>';
 class CottageOSCore extends HTMLElement {
@@ -70,7 +71,7 @@ class CottageOSCore extends HTMLElement {
   setConfig(config){this._cfg=normalize(config);this._signature="";this.render();}
   set hass(hass){this._hass=hass;this.render();}
   getCardSize(){return 8;}
-  static getStubConfig(){return {name:"My Home",theme:"system",auto_rooms:true,show_attribution:false,favorites:[],modules:[]};}
+  static getStubConfig(){return {name:"My Home",setup_complete:false,theme:"system",auto_rooms:true,show_attribution:false,favorites:[],modules:[]};}
   static getConfigElement(){return document.createElement("cottageos-core-editor");}
   render(){
     if(!this._cfg||!this._hass)return;
@@ -79,29 +80,104 @@ class CottageOSCore extends HTMLElement {
     const signature=JSON.stringify([c,theme,model]);if(signature===this._signature)return;this._signature=signature;
     const active=this.shadowRoot.activeElement?.dataset?.entity;
     const favorites=model.favorites.length?'<section><h2>Favourites</h2><div class="grid">'+model.favorites.map(tile).join("")+'</div></section>':"";
-    const rooms=model.rooms.length?'<div class="grid">'+model.rooms.map(r=>'<article class="room"><div class="roomhead">'+icon("home")+'<h3>'+esc(r.name)+'</h3></div><p class="summary">'+r.lightsOn+' lights on · '+r.total+' supported devices</p><div class="rows">'+(r.entries.length?r.entries.map(tile).join(""):'<p>No supported room devices found.</p>')+'</div>'+(r.total>r.entries.length?'<p class="notice">Showing first '+r.entries.length+' devices. Add other devices to favourites.</p>':'')+'</article>').join("")+'</div>':'<p class="empty">'+(model.registryAvailable?'No selected rooms. Edit the card to choose areas or enable automatic rooms.':'Room discovery is not available yet. Add favourite entities in the card editor, or check Home Assistant area assignments.')+'</p>';
-    this.shadowRoot.innerHTML='<style>'+CSS+'</style><div class="shell" style="'+cssTokens(theme,c.accent)+'"><header class="hero"><div><p class="eyebrow">Your home</p><h1>'+esc(c.name)+'</h1><p>Comfort and control, in one place.</p></div>'+(c.image?'<img src="'+esc(c.image)+'" alt="" loading="lazy">':'')+'</header><nav aria-label="Home modules"><span aria-current="page">Home</span>'+c.modules.map(m=>'<a href="'+esc(m.path)+'">'+esc(m.name)+'</a>').join("")+'</nav>'+favorites+'<section><h2>Rooms</h2>'+rooms+'</section>'+(c.show_attribution?'<footer class="foot">Powered by CottageOS · '+VERSION+'</footer>':'')+'</div>';
+    const rooms=model.rooms.length?'<div class="grid rooms" data-columns="'+c.room_columns+'">'+model.rooms.map(r=>'<article class="room"><div class="roomhead">'+icon(r.icon)+'<h3>'+esc(r.name)+'</h3></div><p class="summary">'+r.lightsOn+' lights on · '+r.total+' supported devices</p><div class="rows">'+(r.entries.length?r.entries.map(tile).join(""):'<p>No supported room devices found.</p>')+'</div>'+(r.total>r.entries.length?'<p class="notice">Showing first '+r.entries.length+' devices. Add other devices to favourites.</p>':'')+'</article>').join("")+'</div>':'<p class="empty">'+(model.registryAvailable?'No selected rooms. Edit the card to choose areas or enable automatic rooms.':'Room discovery is not available yet. Add favourite entities in the card editor, or check Home Assistant area assignments.')+'</p>';
+    this.shadowRoot.innerHTML='<style>'+CSS+'</style><div class="shell" style="'+cssTokens(theme,c.accent)+'"><header class="hero"><div><p class="eyebrow">Your home</p><h1>'+esc(c.name)+'</h1><p>'+esc(c.greeting||"Comfort and control, in one place.")+'</p></div>'+(c.image?'<img src="'+esc(c.image)+'" alt="" loading="lazy">':'')+'</header>'+(!c.setup_complete?'<p class="empty">Welcome to CottageOS. Edit this card to complete the guided home setup, then save your dashboard.</p>':"")+'<nav aria-label="Home modules"><span aria-current="page">Home</span>'+c.modules.map(m=>'<a href="'+esc(m.path)+'">'+esc(m.name)+'</a>').join("")+'</nav>'+favorites+'<section><h2>Rooms</h2>'+rooms+'</section>'+(c.show_attribution?'<footer class="foot">Powered by CottageOS · '+VERSION+'</footer>':'')+'</div>';
     if(active){[...this.shadowRoot.querySelectorAll("button[data-entity]")].find(b=>b.dataset.entity===active&&!b.disabled)?.focus({preventScroll:true});}
   }
 }
+const WIZARD_STEPS=["Your home","Appearance","Rooms","Favourites","Navigation","Review"];
+const WIZARD_ICONS=["home","light","climate","cover","fan","media_player","weather"];
+const WIZARD_CSS=`
+:host{display:block;font:14px/1.5 system-ui;color:var(--primary-text-color)}*{box-sizing:border-box}.wizard{color:var(--cottageos-text);background:var(--cottageos-bg);border:1px solid var(--cottageos-line);border-radius:12px;padding:16px}.wizard h2,.wizard h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0 0 12px}.wizard h2{font-size:26px}.wizard h3{font-size:20px}.progress{display:flex;gap:4px;margin:12px 0 20px}.progress span{height:5px;flex:1;border-radius:4px;background:var(--cottageos-line)}.progress span.done{background:var(--cottageos-brand-primary)}.step{font-size:12px;letter-spacing:.08em;color:var(--cottageos-text-muted)}p,small{color:var(--cottageos-text-muted)}label{display:block;margin:12px 0;font-weight:600}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px;color:var(--cottageos-text);background:var(--cottageos-surface);border:1px solid var(--cottageos-text-muted);border-radius:6px;font:inherit;font-weight:400}.check{display:flex;align-items:center;gap:8px;min-height:44px}.check input{width:20px;height:20px;flex:none;accent-color:var(--cottageos-brand-primary)}fieldset{border:1px solid var(--cottageos-line);border-radius:10px;margin:12px 0;padding:12px;min-width:0}legend{font-weight:600}small{display:block;font-weight:400}.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:20px}button{min-height:44px;font:inherit;font-weight:600;padding:8px 16px;border:1px solid var(--cottageos-text-muted);border-radius:10px;color:var(--cottageos-text);background:var(--cottageos-surface);cursor:pointer}button.primary{color:var(--cottageos-on-primary);background:var(--cottageos-brand-primary);border-color:var(--cottageos-brand-primary)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cottageos-focus);outline-offset:2px}.preview{border:1px solid var(--cottageos-line);border-radius:12px;padding:16px;margin:16px 0;background:var(--cottageos-surface);overflow-wrap:anywhere}.preview img{width:100%;max-height:140px;object-fit:cover;border-radius:8px}.preview .sample{display:inline-block;background:var(--cottageos-brand-primary);color:var(--cottageos-on-primary);padding:8px 12px;border-radius:10px}.room-row{border-top:1px solid var(--cottageos-line);padding:8px 0}.room-row label{margin:4px 0}.room-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}.error{color:var(--cottageos-danger);font-weight:600}.summary-list{padding-left:20px;overflow-wrap:anywhere}.picker{display:flex;gap:8px;align-items:end}.picker label{flex:1;min-width:0}.picker button{margin-bottom:12px}.badge{font-size:12px;color:var(--cottageos-text-muted)}@media(max-width:420px){.room-fields{grid-template-columns:1fr}.picker{display:block}.wizard{padding:12px}}
+`;
+
 class CottageOSCoreEditor extends HTMLElement {
-  constructor(){super();this.attachShadow({mode:"open"});}
-  setConfig(c){this._config={...c};this.render();}
-  set hass(h){const first=!this._hass;this._hass=h;if(this._config&&(!this._drawn||first))this.render();}
+  constructor(){super();this.attachShadow({mode:"open"});this._step=0;}
+  setConfig(config){
+    const sig=JSON.stringify(config);
+    if(sig===this._incoming)return;
+    this._incoming=sig;this._config={...config};this._draft=normalize(config);this._step=0;this._finished=false;this.render();
+  }
+  set hass(h){
+    const first=!this._hass;this._hass=h;
+    if(this._draft&&first){this.capture(false);this.render();}
+  }
+  areaOptions(){return records(this._hass?.areas).filter(a=>a?.area_id&&a?.name).sort((a,b)=>String(a.name).localeCompare(String(b.name))).slice(0,40);}
+  theme(){return this._draft.theme==="system"?(this._hass?.themes?.darkMode?"dark":"light"):this._draft.theme;}
+  capture(validate=true){
+    const form=this.shadowRoot.querySelector("form");if(!form||!this._draft||this._finished)return true;
+    const d=this._draft,e=form.elements;
+    const fail=msg=>{const s=this.shadowRoot.querySelector("#status");if(s)s.textContent=msg;return false;};
+    if(this._step===0){
+      if(validate&&(!clean(e.name.value)||e.image.value.trim()&&!localImage(e.image.value.trim())))return fail("Enter a home name and, if supplied, a local image path such as /local/my-home.jpg.");
+      d.name=e.name.value.trim();d.greeting=e.greeting.value.trim();d.image=e.image.value.trim();
+    }else if(this._step===1){
+      if(validate&&e.accent.value.trim()&&!hex(e.accent.value.trim()))return fail("Use a six-digit HEX accent colour, for example #304B3D.");
+      d.theme=e.theme.value;d.accent=e.accent.value.trim();d.room_columns=Number(e.room_columns.value);d.show_attribution=e.show_attribution.checked;
+    }else if(this._step===2){
+      d.auto_rooms=e.room_mode.value==="all";
+      const available=this._shownAreas||[];
+      const visible=new Set(available.map(a=>a.area_id));
+      const retained=d.areas.filter(id=>!visible.has(id));
+      d.areas=d.auto_rooms?[]:[...retained,...Array.from(form.querySelectorAll('input[name="area"]:checked'),x=>x.value)];
+      if(e.room_mode.value==="none"){d.auto_rooms=false;d.areas=[];}
+      d.room_preferences=[...d.room_preferences.filter(r=>!visible.has(r.id)),...available.map((a,i)=>({id:a.area_id,name:e["room_name_"+i].value.trim(),icon:e["room_icon_"+i].value}))];
+      if(validate&&e.room_mode.value==="selected"&&!d.areas.length)return fail("Select at least one room, or choose all rooms or no rooms.");
+    }else if(this._step===3){
+      const ids=e.favorites.value.split(/\s+/).filter(Boolean);
+      if(validate&&ids.some(id=>!ID.test(id)||!DOMAINS.has(id.split(".")[0])))return fail("Check the favourite entity IDs or use the entity picker.");
+      if(validate&&ids.length>24)return fail("Choose up to 24 favourites.");
+      d.favorites=ids;
+    }else if(this._step===4){
+      const rows=e.modules.value.split("\n").filter(x=>x.trim()).map(line=>{const i=line.indexOf("|");return i<0?{}:{name:line.slice(0,i).trim(),path:line.slice(i+1).trim()};});
+      if(validate&&(rows.length>12||rows.some(m=>!m.name||!safePath(m.path))))return fail("Use up to 12 links in the format Name | /dashboard/view. Only local links are allowed.");
+      d.modules=rows;
+    }
+    return true;
+  }
+  preview(){
+    const d=this._draft,theme=this.theme();
+    const image=localImage(d.image);
+    return '<div class="preview" style="'+cssTokens(theme,hex(d.accent))+'">'+(image?'<img src="'+esc(image)+'" alt="">':'')+'<p class="badge">Your home · preview</p><h3>'+esc(clean(d.name)||"My Home")+'</h3><p>'+esc(d.greeting||"Comfort and control, in one place.")+'</p><span class="sample">Home</span></div>';
+  }
   render(){
-    if(!this._config)return;const c=normalize(this._config);this._drawn=true;
-    const areaOptions=records(this._hass?.areas).filter(a=>a?.area_id&&a?.name);
-    const ids=new Set(c.areas);const choices=areaOptions.map(a=>'<label class="check"><input type="checkbox" name="area" value="'+esc(a.area_id)+'" '+(ids.has(a.area_id)?"checked":"")+'>'+esc(a.name)+'</label>').join("");
-    const states=this._hass?.states??{};
-    const options=Object.keys(states).filter(id=>DOMAINS.has(id.split(".")[0])).sort().map(id=>'<option value="'+esc(id)+'">'+esc(states[id]?.attributes?.friendly_name||id)+'</option>').join("");
-    this.shadowRoot.innerHTML='<style>:host{display:block;font:14px/1.5 system-ui;color:var(--primary-text-color)}label{display:block;margin:12px 0}input:not([type=checkbox]),select,textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:8px;color:var(--primary-text-color);background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:6px;font:inherit}.check{display:flex;align-items:center;gap:8px}.check input{width:20px;height:20px}fieldset{border:1px solid var(--divider-color);margin:16px 0}small{display:block;color:var(--secondary-text-color)}button{min-height:44px;font:inherit;padding:8px 12px}</style><form><h3>Make it your home</h3><label>Home name<input name="name" maxlength="100" value="'+esc(c.name)+'"></label><label>Optional local home image<input name="image" placeholder="/local/my-home.jpg" value="'+esc(c.image)+'"><small>Upload to your Home Assistant www folder; remote images are not loaded.</small></label><label>Theme<select name="theme">'+["system","light","dark"].map(t=>'<option '+(t===c.theme?"selected":"")+'>'+t+'</option>').join("")+'</select></label><label>Optional accent colour<input name="accent" placeholder="#304B3D" maxlength="7" value="'+esc(c.accent)+'"><small>Leave blank for the default. Colours that do not meet contrast requirements fall back to the approved theme.</small></label><label class="check"><input type="checkbox" name="auto_rooms" '+(c.auto_rooms?"checked":"")+'>Discover all rooms if none selected</label><fieldset><legend>Choose rooms (optional)</legend>'+(choices||'<small>Area list is not available yet. Existing area selections are preserved.</small>')+'</fieldset><label>Favourite entities (one per line)<textarea name="favorites" rows="4">'+esc(c.favorites.join("\n"))+'</textarea></label><label>Add a favourite<input list="entities" name="picker" placeholder="Choose or type entity ID"><datalist id="entities">'+options+'</datalist></label><button type="button" id="add">Add favourite</button><label>Module links (optional, one per line: name | /dashboard/view)<textarea name="modules" rows="3">'+esc(c.modules.map(m=>m.name+" | "+m.path).join("\n"))+'</textarea></label><label class="check"><input type="checkbox" name="show_attribution" '+(c.show_attribution?"checked":"")+'>Show discreet CottageOS attribution</label><p role="status" id="status"></p><button type="submit">Apply settings</button><small>Then save the dashboard in Home Assistant. Settings are stored in its dashboard configuration.</small></form>';
+    if(!this._draft)return;const d=this._draft;
+    const select=(name,options,value)=>'<select name="'+name+'">'+options.map(([v,label])=>'<option value="'+esc(v)+'" '+(String(v)===String(value)?"selected":"")+'>'+esc(label)+'</option>').join("")+'</select>';
+    const input=(name,value,max,placeholder="")=>'<input name="'+name+'" value="'+esc(value)+'" maxlength="'+max+'" placeholder="'+esc(placeholder)+'">';
+    const areaOptions=this.areaOptions();this._shownAreas=areaOptions;
+    let content="";
+    if(this._finished){
+      content='<h2>Your home is ready</h2><p>Settings applied to the card. Select Save in Home Assistant to keep them on all devices.</p>'+this.preview()+'<button type="button" id="restart">Review settings again</button>';
+    }else if(this._step===0){
+      content='<p>Start with the identity of your home. You can change every setting later.</p><label>Home name'+input("name",d.name,100,"My Home")+'</label><label>Welcome message (optional)'+input("greeting",d.greeting,140,"Comfort and control, in one place.")+'</label><label>Home photograph (optional)'+input("image",d.image,250,"/local/my-home.jpg")+'<small>Use an image already in your Home Assistant www folder. You can skip this and add one later.</small></label>';
+    }else if(this._step===1){
+      content='<p>Choose how your dashboard feels. The default style is warm and understated.</p><label>Theme'+select("theme",[["system","Follow Home Assistant"],["light","Light"],["dark","Dark"]],d.theme)+'</label><label>Accent colour (optional)'+input("accent",d.accent,7,"#304B3D")+'<small>Use a HEX colour, or leave blank. Poor-contrast colours fall back to the default.</small></label><label>Room layout'+select("room_columns",[[0,"Automatic"],[1,"One column"],[2,"Two columns"],[3,"Three columns"]],d.room_columns)+'<small>Smaller screens automatically use fewer columns.</small></label><label class="check"><input name="show_attribution" type="checkbox" '+(d.show_attribution?"checked":"")+'>Show small CottageOS attribution</label>'+this.preview();
+    }else if(this._step===2){
+      const mode=d.auto_rooms&&!d.areas.length?"all":d.areas.length?"selected":"none";
+      content='<p>Use your existing Home Assistant areas. Names and icons below affect CottageOS only; your actual HA configuration stays unchanged.</p><label>Rooms to display'+select("room_mode",[["all","Automatically include all rooms"],["selected","Only selected rooms"],["none","No rooms yet"]],mode)+'</label><fieldset><legend>Room selection and appearance</legend>'+(areaOptions.length?areaOptions.map((a,i)=>{const pref=d.room_preferences.find(r=>r.id===a.area_id);return '<div class="room-row"><label class="check"><input name="area" type="checkbox" value="'+esc(a.area_id)+'" '+(d.areas.includes(a.area_id)?"checked":"")+'>'+esc(a.name)+'</label><div class="room-fields"><label>Display name'+input("room_name_"+i,pref?.name||"",60,a.name)+'</label><label>Icon'+select("room_icon_"+i,WIZARD_ICONS.map(v=>[v,v.replaceAll("_"," ")]),pref?.icon||"home")+'</label></div></div>';}).join(""):'<p>No area registry is available yet. You can continue and choose rooms later.</p>')+'</fieldset><small>Checkboxes apply only to “Only selected rooms”.</small><button type="button" id="refresh">Refresh available rooms</button>';
+    }else if(this._step===3){
+      const states=this._hass?.states??{};
+      const options=Object.keys(states).filter(id=>DOMAINS.has(id.split(".")[0])).sort().map(id=>'<option value="'+esc(id)+'">'+esc(states[id]?.attributes?.friendly_name||id)+'</option>').join("");
+      content='<p>Keep your most-used lights, thermostats, sensors or media devices close at hand. Nothing is operated during setup.</p><div class="picker"><label>Add a favourite<input name="picker" list="entities" placeholder="Search or enter an entity ID"><datalist id="entities">'+options+'</datalist></label><button type="button" id="add">Add</button></div><label>Selected favourites (one entity per line)<textarea name="favorites" rows="5">'+esc(d.favorites.join("\n"))+'</textarea></label><small>Optional; up to 24 entities. You can change these at any time.</small>';
+    }else if(this._step===4){
+      content='<p>Connect existing local Home Assistant dashboards to your home navigation. You do not need any other CottageOS module to use Core.</p><label>Optional dashboard links<textarea name="modules" rows="5" placeholder="Energy | /cottage-energy/home">'+esc(d.modules.filter(m=>m.name&&m.path).map(m=>m.name+" | "+m.path).join("\n"))+'</textarea><small>One link per line, in the format Name | /dashboard/view. Leave blank if you prefer.</small></label><p>Energy, Cinema and other optional CottageOS experiences are planned, not installed or required by this wizard.</p>';
+    }else{
+      content=this.preview()+'<ul class="summary-list"><li>Theme: '+esc(d.theme)+'</li><li>Rooms: '+(d.auto_rooms&&!d.areas.length?"Automatic":d.areas.length?d.areas.length+" selected":"None")+'</li><li>Favourites: '+d.favorites.length+'</li><li>Dashboard links: '+d.modules.length+'</li><li>Attribution: '+(d.show_attribution?"Shown":"Hidden")+'</li></ul><p>Your choices are saved in this Home Assistant dashboard configuration. No devices, automations, account settings or area names will be changed.</p><small>After selecting Finish setup, save the dashboard in Home Assistant.</small>';
+    }
+    this.shadowRoot.innerHTML='<style>'+WIZARD_CSS+'</style><div class="wizard" style="'+cssTokens(this.theme(),hex(d.accent))+'">'+(this._finished?content:'<form><p class="step">Step '+(this._step+1)+' of '+WIZARD_STEPS.length+'</p><div class="progress" aria-hidden="true">'+WIZARD_STEPS.map((_,i)=>'<span class="'+(i<=this._step?"done":"")+'"></span>').join("")+'</div><h2 tabindex="-1">'+WIZARD_STEPS[this._step]+'</h2>'+content+'<p class="error" id="status" role="alert"></p><div class="actions">'+(this._step?'<button type="button" id="back">Back</button>':'<span></span>')+'<button type="submit" class="primary">'+(this._step===WIZARD_STEPS.length-1?"Finish setup":"Continue")+'</button></div></form>')+'</div>';
+    if(this._finished){this.shadowRoot.querySelector("#restart").onclick=()=>{this._finished=false;this._step=0;this.render();};return;}
     const f=this.shadowRoot.querySelector("form");
-    f.querySelector("#add").onclick=()=>{const id=f.elements.picker.value.trim();if(ID.test(id)&&DOMAINS.has(id.split(".")[0])){f.elements.favorites.value=[...new Set([...f.elements.favorites.value.split(/\s+/).filter(Boolean),id])].join("\n");f.elements.picker.value="";}};
-    f.onsubmit=e=>{e.preventDefault();const raw={...this._config,name:f.elements.name.value,image:f.elements.image.value,theme:f.elements.theme.value,accent:f.elements.accent.value.trim(),auto_rooms:f.elements.auto_rooms.checked,areas:areaOptions.length?[...f.querySelectorAll('input[name="area"]:checked')].map(x=>x.value):c.areas,favorites:f.elements.favorites.value.split(/\s+/).filter(Boolean),modules:f.elements.modules.value.split("\n").filter(Boolean).map(line=>{const i=line.indexOf("|");return i<0?{}:{name:line.slice(0,i).trim(),path:line.slice(i+1).trim()};}),show_attribution:f.elements.show_attribution.checked};
-      if(raw.accent&&!hex(raw.accent)){f.querySelector("#status").textContent="Use a six-digit HEX colour, such as #304B3D.";return;}
-      if(raw.image&&!localImage(raw.image)){f.querySelector("#status").textContent="Use a local image path such as /local/my-home.jpg.";return;}
-      if(raw.favorites.some(id=>!ID.test(id)||!DOMAINS.has(id.split(".")[0]))||raw.modules.some(m=>!m.name||!safePath(m.path))){f.querySelector("#status").textContent="Check favourite entity IDs and module links. Use name | /dashboard/view.";return;}
-      this._config={...this._config,...normalize(raw),type:"custom:cottageos-core"};this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this._config},bubbles:true,composed:true}));f.querySelector("#status").textContent="Settings applied. Save the dashboard to keep them.";};
+    const back=f.querySelector("#back");if(back)back.onclick=()=>{if(this.capture()){this._step--;this.render();this.shadowRoot.querySelector("h2")?.focus();}};
+    const refresh=f.querySelector("#refresh");if(refresh)refresh.onclick=()=>{this.capture(false);this.render();};
+    const add=f.querySelector("#add");if(add)add.onclick=()=>{const id=f.elements.picker.value.trim();if(ID.test(id)&&DOMAINS.has(id.split(".")[0])){f.elements.favorites.value=[...new Set([...f.elements.favorites.value.split(/\s+/).filter(Boolean),id])].join("\n");f.elements.picker.value="";}else f.querySelector("#status").textContent="Choose a supported entity ID.";};
+    if(this._step===1){
+      for(const key of ["theme","accent"]){f.elements[key].addEventListener("change",()=>{if(this.capture())this.render();});}
+    }
+    f.onsubmit=e=>{e.preventDefault();if(!this.capture())return;if(this._step<WIZARD_STEPS.length-1){this._step++;this.render();this.shadowRoot.querySelector("h2")?.focus();return;}
+      const config={...this._config,...normalize({...this._draft,setup_complete:true}),type:"custom:cottageos-core"};
+      this._config=config;this._draft=normalize(config);this._incoming=JSON.stringify(config);this._finished=true;this.render();
+      this.dispatchEvent(new CustomEvent("config-changed",{detail:{config},bubbles:true,composed:true}));
+    };
   }
 }
 if(!customElements.get("cottageos-core"))customElements.define("cottageos-core",CottageOSCore);
