@@ -1,7 +1,10 @@
 import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
 const source=await readFile(new URL("../cottageos-core.js",import.meta.url),"utf8");
-const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens};"))(class {},{get:()=>undefined,define:()=>{}},{});
+const elements=new Map();
+const fakeWindow={};
+class FakeElement {attachShadow(){this.shadowRoot={};return this.shadowRoot;}}
+const api=new Function("HTMLElement","customElements","window",source.replace(/export \{[^}]+\};/,"return {normalize,buildModel,safePath,localImage,esc,VERSION,cssTokens};"))(FakeElement,{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},fakeWindow);
 function runTests(api,assert) {
 const {normalize,buildModel,safePath,localImage,esc,cssTokens,VERSION}=api;
 const cfg=normalize({name:"  Willow House ",favorites:["light.sample","light.sample","sensor.missing","lock.front","<bad>"],modules:[{name:"Energy",path:"/cottage-energy/home"},{name:"Bad",path:"//evil.test"}]});
@@ -23,7 +26,7 @@ assert(buildModel(hass,normalize({auto_rooms:false})).rooms.length===0,"discover
 assert(buildModel({},cfg).favorites.every(e=>e.missing),"graceful missing HA context");
 assert(normalize({theme:"invalid",show_attribution:false}).theme==="system","invalid theme fallback");
 assert(!normalize({}).show_attribution,"attribution off by default");
-assert(VERSION==="0.2.0-alpha.1","wizard alpha version");
+assert(VERSION==="0.2.0-alpha.2","wizard alpha version");
 assert(normalize({}).setup_complete===true,"legacy configurations do not require onboarding again");
 assert(normalize({setup_complete:false}).setup_complete===false,"new card setup flag");
 assert(normalize({room_columns:2}).room_columns===2,"custom room columns");
@@ -39,3 +42,18 @@ assert(cssTokens("light","#553366").includes("--cottageos-brand-primary:#553366"
 }
 runTests(api,(ok,label)=>assert.ok(ok,label));
 console.log("Core model tests passed");
+
+const strategy=elements.get("ll-strategy-dashboard-cottageos");
+const generated=await strategy.generate({name:"Willow House",setup_complete:true,room_columns:2,favorites:["light.sample"]},{});
+const pending=await strategy.generate({},{});
+assert.ok(strategy.configRequired);
+assert.equal(strategy.getCreateSuggestions().title,"CottageOS");
+assert.equal(strategy.getStubConfig().setup_complete,false);
+assert.equal(fakeWindow.customStrategies.length,1);
+assert.equal(generated.title,"Willow House");
+assert.equal(generated.views[0].cards[0].type,"custom:cottageos-core");
+assert.equal(generated.views[0].cards[0].favorites[0],"light.sample");
+assert.equal(generated.views[0].cards[0].setup_complete,true);
+assert.equal(pending.views[0].cards[0].setup_complete,false);
+assert.equal(new (elements.get("cottageos-dashboard-editor"))().configType,"custom:cottageos");
+console.log("Dashboard strategy tests passed");
