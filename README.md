@@ -4,7 +4,7 @@
 
 A smarter home, beautifully organised.
 
-CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.2.0-alpha.1**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
+CottageOS Core is the free foundation for personal Home Assistant dashboards. This repository contains **0.2.0-alpha.2**, an early development build, not a stable release or a Marketplace listing. It is an independent project, not affiliated with Home Assistant.
 
 ## What works in this alpha
 
@@ -26,17 +26,17 @@ No cloud account, analytics, external requests or AI service are required. The a
 For early-access testing, open [CottageOS Core in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=CottageOS&repository=core&category=plugin), or go to Settings → Marketplace → Add from link and enter `CottageOS/core` (Dashboard category). Connect GitHub and review the community-content warning yourself. Older HACS users can add the same repository as a Dashboard custom repository, but compatibility before 2026.12 is not yet tested.
 <!-- ha-marketplace:exclude-end -->
 
-If installing through the Marketplace, it registers the module automatically. Reload the frontend, create a separate dashboard, and follow the configuration example below; do not add a duplicate resource. The minimum version declared for the initial release is 2026.12.0, as a conservative development target, not a tested compatibility guarantee.
+If installing through the Marketplace, it registers the module automatically. Reload the frontend. Go to **Settings → Dashboards → Add dashboard → Community dashboards → CottageOS**. Complete the six-step setup wizard, then confirm the dashboard creation with Add to sidebar enabled. No YAML or extra resource registration is needed. This is the native dashboard strategy flow; installing the resource alone does not create a sidebar entry. Alternatively, add the CottageOS Core card to an existing dashboard using the visual editor. The minimum version declared for the initial release is 2026.12.0, as a conservative development target, not a tested compatibility guarantee.
 
 ## Side-by-side manual installation (development only)
 
 Use a separate test dashboard, preferably on a test HA instance. Do not replace an existing dashboard or set this alpha as the default.
 
 1. Copy `cottageos-core.js` from a pinned commit into your HA config's `www/cottageos/` directory. For initial install, create the directory if necessary.
-2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.2.0-alpha.1` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
+2. In Settings → Dashboards → Resources, add `/local/cottageos/cottageos-core.js?v=0.2.0-alpha.2` as JavaScript Module. If resources are managed by YAML, follow your instance's existing resource-management method instead. Do not register twice.
 3. Create a new storage-mode dashboard with a distinct URL, e.g. `cottageos-preview`.
 4. Add a panel view with one custom card, or use the minimal dashboard example below in the raw configuration editor for **the new dashboard only**.
-5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard or open a wizard.
+5. Edit the card through Home Assistant's visual editor, follow the six-step setup, select Finish setup, then save the dashboard. Installing the frontend resource alone does not create a dashboard; the Community dashboards picker launches the wizard before creating it.
 6. Review phone, tablet and desktop before using it daily. To remove the alpha, remove only its new dashboard and resource, then delete the copied JS file.
 
 ```yaml
